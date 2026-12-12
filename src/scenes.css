@@ -434,7 +434,7 @@
   z-index: -1;
 }
 .village-route path:first-child {
-  animation: sail 5s infinite linear;
+  animation: sail 1.2s ease-out both;
 }
 @keyframes sail {
   to {
@@ -446,10 +446,12 @@
 }
 .village-paper {
   position: relative;
-  aspect-ratio: 1586/992;
+  aspect-ratio: 1585/992;
   border-radius: 2vw;
-  outline: 2px solid;
-  box-shadow: 0 5px 0 var(--ink);
+  /* A CSS outline repaints with moving descendants in Chromium. */
+  box-shadow:
+    0 5px 0 var(--ink),
+    0 0 0 2px var(--ink);
   animation: villageEnter 0.97s both;
 }
 .village-paper img {
@@ -500,23 +502,12 @@
     transform: translateY(-20px);
   }
 }
-.village-compass {
-  position: absolute;
-  right: 2%;
-  bottom: 4%;
-  background: var(--paper);
-  width: 4vw;
-  height: 4vw;
-  border-radius: 50%;
-  stroke-width: 1px !important;
-  rotate: 20deg;
-}
 .village-stop {
   display: flex;
   align-items: center;
   gap: 10px;
   position: absolute;
-  bottom: -1.4vw;
+  bottom: -2.5vw;
   left: 50%;
   transform: translateX(-50%);
   background: var(--paper);
@@ -718,10 +709,6 @@
   }
   .village-stop img {
     width: 37px;
-  }
-  .village-compass {
-    width: 7vw;
-    height: 7vw;
   }
   .village-stop button:not(.village-visit) {
     width: 30px;

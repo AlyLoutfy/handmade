@@ -8,13 +8,13 @@ import {
   Moon,
   Plus,
   X,
-  Compass,
   ShipWheel,
   MapPin,
   Footprints,
 } from 'lucide-react'
 import { detailPath, price, useMarket } from './market'
 import { asset } from './site'
+import { VillageScene } from './VillageScene'
 import './scenes.css'
 
 const furnishings = [
@@ -102,7 +102,7 @@ export function Room() {
 }
 
 const stops = [
-  [72, 69],
+  [65, 70],
   [24, 35],
   [45, 21],
   [72, 23],
@@ -142,11 +142,7 @@ export function Village() {
       </div>
       <div className="village-map">
         <div className="village-paper">
-          <img
-            src={asset('images/village.webp')}
-            alt="Illustrated island of open workshops in the Nile"
-            fetchPriority="high"
-          />
+          <VillageScene />
           {stores.map((s, i) => (
             <button
               key={s.id}
@@ -160,7 +156,6 @@ export function Village() {
               <b>{i + 1}</b>
             </button>
           ))}
-          <Compass className="village-compass" aria-hidden="true" />
         </div>
         {current && (
           <div className="village-stop">

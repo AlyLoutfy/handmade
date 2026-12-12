@@ -1,0 +1,433 @@
+/* Keep the illustration and the interactive pins still. Each animated element
+   is only as large as its artwork. Percentages scale with the illustration. */
+.river,
+.river-life,
+.river-upper {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.river {
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: inherit;
+  background: #0d888a;
+}
+.river-life {
+  --play: paused;
+}
+.river[data-running='true'] .river-life {
+  --play: running;
+}
+.market:has(dialog[open]) .river-life {
+  --play: paused;
+}
+.river-life
+  :is(
+    .felucca,
+    .felucca-water,
+    .felucca-hull,
+    .kiln-plume,
+    .kiln-curl,
+    .kiln-ember,
+    .water-light,
+    .fountain-ripple
+  ) {
+  animation-duration: var(--period);
+  animation-delay: var(--phase, 0s);
+  animation-iteration-count: infinite;
+  animation-play-state: var(--play);
+  animation-timing-function: linear;
+}
+/* Low-motion starts on a still frame. An explicit Play retains normal timing
+   instead of inheriting the site's 0.01ms transition override. */
+@media (prefers-reduced-motion: reduce) {
+  .river-life
+    :is(
+      .felucca,
+      .felucca-water,
+      .felucca-hull,
+      .kiln-plume,
+      .kiln-curl,
+      .kiln-ember,
+      .water-light,
+      .fountain-ripple
+    ) {
+    animation-duration: var(--period) !important;
+    animation-delay: var(--phase, 0s) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+.village .river-toggle {
+  position: absolute;
+  z-index: 1;
+  right: 2%;
+  bottom: 3.5%;
+  border: 1.5px solid;
+  height: clamp(38px, 3.1vw, 54px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 2px 0 var(--ink);
+  color: var(--ink);
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+}
+.village .river-toggle:hover {
+  background: #fff;
+}
+.village .river-toggle:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+.village .river-toggle:after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+/* The distant boats disappear behind the riverbank, not across the houses. */
+.river-upper {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 30%,
+    91% 21%,
+    87% 17%,
+    86% 15%,
+    82% 12%,
+    80% 7%,
+    78% 6%,
+    77% 0,
+    32% 0,
+    30% 4%,
+    28% 7%,
+    27% 11%,
+    23% 12%,
+    21% 15%,
+    15% 20%,
+    0 29%
+  );
+}
+.felucca {
+  position: absolute;
+  width: 6.25%;
+  aspect-ratio: 4/5;
+}
+.felucca-west {
+  left: -8%;
+  top: 12%;
+  --period: 35s;
+  --phase: -14.1s;
+  animation-name: river-west;
+}
+.felucca-east {
+  right: -8%;
+  top: 10%;
+  --period: 33s;
+  --phase: -12.4s;
+  animation-name: river-east;
+}
+.felucca-east .felucca-rig {
+  transform: scaleX(-1);
+}
+.felucca-near {
+  left: -14.25%;
+  top: 64%;
+  width: 12.5%;
+  --period: 80s;
+  --phase: -10.6s;
+  animation-name: river-near;
+}
+.felucca-rig,
+.felucca svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+@keyframes river-west {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(590%, -104%);
+  }
+}
+@keyframes river-east {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-523%, -112%);
+  }
+}
+/* The foreground boat follows the southern shore, with both ends of the
+   path fully out of frame so that it can loop without reversing or jumping. */
+@keyframes river-near {
+  0% {
+    transform: translate(0, 0);
+  }
+  16% {
+    transform: translate(148.48%, 31%);
+  }
+  36% {
+    transform: translate(334.08%, 41%);
+  }
+  55% {
+    transform: translate(510.4%, 52%);
+  }
+  74% {
+    transform: translate(686.72%, 43%);
+  }
+  90% {
+    transform: translate(835.2%, 12%);
+  }
+  100% {
+    transform: translate(928%, -11%);
+  }
+}
+.felucca-hull {
+  --period: 4.9s;
+  --phase: -1.2s;
+  animation-name: rock-on-water;
+  transform-origin: 50% 80%;
+}
+.felucca-east .felucca-hull {
+  --period: 5.5s;
+  --phase: -2s;
+}
+.felucca-near .felucca-hull {
+  --period: 6.9s;
+  --phase: -5.4s;
+}
+.felucca-water {
+  --period: 3.8s;
+  --phase: -0.35s;
+  animation-name: wake-glint;
+  transform-origin: 50% 80%;
+}
+@keyframes rock-on-water {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.7deg);
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    transform: translateY(-1.5%) rotate(2.1deg);
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes wake-glint {
+  0%,
+  100% {
+    transform: scale(0.98, 0.91);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08, 1.1);
+    opacity: 1;
+  }
+}
+.kiln {
+  position: absolute;
+  left: 75.99%;
+  top: 60.05%;
+  width: 5.6%;
+  height: 11.8%;
+}
+.kiln-small {
+  left: 80.95%;
+  top: 59.23%;
+  width: 4.3%;
+  height: 9.4%;
+}
+.kiln svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.kiln-plume {
+  left: -20%;
+  bottom: 100%;
+  transform-origin: 20% 100%;
+  --period: 6s;
+  --phase: -1.3s;
+  animation-name: river-smoke;
+}
+.kiln-small .kiln-plume {
+  --period: 5.25s;
+  --phase: -4.7s;
+}
+@keyframes river-smoke {
+  0%,
+  100% {
+    transform: rotate(-7deg) scale(0.93, 0.83);
+    opacity: 0.88;
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    transform: rotate(8deg) scale(1, 1.13);
+    opacity: 0.79;
+    animation-timing-function: ease-in-out;
+  }
+}
+.kiln-curl {
+  bottom: 120%;
+  left: 0;
+  --period: 4.65s;
+  --phase: -2s;
+  animation-name: smoke-rise;
+  transform-origin: 10% 90%;
+}
+.kiln-small .kiln-curl {
+  --period: 3.75s;
+  --phase: -0.72s;
+}
+@keyframes smoke-rise {
+  0% {
+    transform: translate(-12%, 27%) scale(0.36) rotate(-6deg);
+    opacity: 0;
+  }
+  23% {
+    opacity: 0.82;
+  }
+  57% {
+    transform: translate(16%, -10%) scale(0.87) rotate(9deg);
+    opacity: 0.54;
+  }
+  100% {
+    transform: translate(76%, -55%) scale(1.2) rotate(17deg);
+    opacity: 0;
+  }
+}
+.kiln-ember {
+  position: absolute;
+  top: 43%;
+  left: -23%;
+  width: 46%;
+  height: 32%;
+  background: radial-gradient(ellipse at 50% 71%, #fff9a3 0 9%, #ffb50caa 26%, #ff630700 70%);
+  --period: 1.49s;
+  --phase: 0s;
+  transform-origin: 50% 100%;
+  animation-name: kiln-fire;
+}
+.kiln-small .kiln-ember {
+  top: 56%;
+  left: -4%;
+  width: 48%;
+  height: 35%;
+  --period: 1.31s;
+  --phase: -0.63s;
+}
+@keyframes kiln-fire {
+  0%,
+  100% {
+    transform: scaleY(0.85);
+    opacity: 0.5;
+  }
+  17%,
+  69% {
+    transform: scaleY(1.22);
+    opacity: 0.93;
+  }
+  38% {
+    transform: scaleY(0.93);
+    opacity: 0.74;
+  }
+  53%,
+  81% {
+    transform: scaleY(1);
+    opacity: 0.41;
+  }
+}
+.fountain-ripple {
+  position: absolute;
+  top: 40.15%;
+  left: 47.1%;
+  width: 5.7%;
+  height: 1.9%;
+  border-radius: 50%;
+  border: 1.8px solid #fffde3;
+  --period: 2.55s;
+  --phase: -1.6s;
+  animation-name: fountain-wave;
+}
+@keyframes fountain-wave {
+  0% {
+    transform: scale(0.18);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.94;
+  }
+  100% {
+    transform: scale(1.23);
+    opacity: 0;
+  }
+}
+.water-light {
+  position: absolute;
+  width: 7%;
+  height: 3%;
+  color: #ffffec;
+  animation-name: water-flash;
+  --period: 4.8s;
+  --phase: -2.4s;
+}
+.water-light:before,
+.water-light:after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  width: 42%;
+  height: 10%;
+  border-radius: 100%;
+  left: 44%;
+  top: 22%;
+  rotate: -7deg;
+}
+.water-light:after {
+  top: 62%;
+  left: 5%;
+  width: 61%;
+}
+.light-west {
+  left: 3.2%;
+  top: 75%;
+}
+.light-east {
+  left: 82%;
+  top: 91%;
+  --period: 3.75s;
+  --phase: -0.75s;
+}
+@keyframes water-flash {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(-4%) scaleX(0.15);
+  }
+  42% {
+    opacity: 0.93;
+    transform: translateX(4%) scaleX(0.88);
+  }
+  74% {
+    opacity: 0;
+    transform: translateX(13%) scaleX(1);
+  }
+}
+/* The small glints and the distant wakes are sub-pixel at phone sizes. */
+@media (max-width: 740px) {
+  .river-upper .felucca-water,
+  .river .water-light,
+  .river .fountain-ripple {
+    display: none;
+  }
+  .village .river-toggle {
+    height: 35px;
+    bottom: 9%;
+    right: 2.6%;
+  }
+}
