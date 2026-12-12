@@ -1,3 +1,4 @@
+import { loadCatalog, sitePath, publicPreview, pathName } from './site'
 import { useState, useEffect, useCallback, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { flushSync } from 'react-dom'
@@ -15,14 +16,14 @@ import { Home, Shop, Workshops, Makers, Details, Empty } from './Pages'
 import { Drawer } from './Drawer'
 import { Checkout, Receipt } from './Checkout'
 import type { Catalog } from '../shared/types'
-const Dashboard = lazy(() => import('./dashboard/Dashboard'))
+const Dashboard = import.meta.env.MODE === 'pages' ? () => null : lazy(() => import('./dashboard/Dashboard'))
 const params = () => new URLSearchParams(location.search)
 const readTheme = () =>
   Math.min(
-    5,
+    10,
     Math.max(1, parseInt(params().get('design') || localStorage.getItem('kenzi-design') || '1') || 1),
   ) as Theme
-const pathName = () => location.pathname + location.search
+
 function read<T>(key: string, fallback: T): T {
   try {
     return JSON.parse(localStorage.getItem(key) ?? 'null') ?? fallback
@@ -52,8 +53,7 @@ function App() {
   const [page, id] = path.split('?')[0].split('/').slice(1)
   const refresh = useCallback(() => {
     setError(false)
-    fetch('/api/catalog')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+    loadCatalog()
       .then(setData)
       .catch(() => setError(true))
   }, [])
@@ -70,7 +70,7 @@ function App() {
     }
     window.addEventListener('popstate', back)
     window.addEventListener('kenzi-bag-cleared', clear)
-    window.addEventListener('focus', refresh)
+    if (!publicPreview) window.addEventListener('focus', refresh)
     return () => {
       window.removeEventListener('popstate', back)
       window.removeEventListener('kenzi-bag-cleared', clear)
@@ -95,25 +95,25 @@ function App() {
   const go = (next: string) => {
     open(null)
     const navigate = () => {
-      if (pathName() !== next) history.pushState({}, '', next)
+      if (pathName() !== next) history.pushState({}, '', sitePath(next, theme))
       setPath(next)
       window.scrollTo({ top: 0, behavior: 'instant' })
     }
-    if (!panel && page !== 'seller' && page !== 'admin' && next.split('?')[0] !== location.pathname)
+    if (!panel && page !== 'seller' && page !== 'admin' && next.split('?')[0] !== pathName().split('?')[0])
       transition(navigate)
     else navigate()
   }
   const choose = (n: Theme) => {
     const qs = params()
     qs.set('design', String(n))
-    history.replaceState({}, '', location.pathname + '?' + qs)
+    history.replaceState({}, '', publicPreview ? sitePath(pathName(), n) : location.pathname + '?' + qs)
     transition(() => {
       setTheme(n)
       setPath(pathName())
       window.scrollTo({ top: 0, behavior: 'instant' })
     })
   }
-  if (page === 'seller' || page === 'admin')
+  if (!publicPreview && (page === 'seller' || page === 'admin'))
     return (
       <Suspense fallback={<Loading />}>
         <Dashboard
@@ -175,7 +175,7 @@ function App() {
             <Makers id={id} />
           ) : item && (page === 'product' || page === 'workshop') ? (
             <Details item={item} />
-          ) : page === 'checkout' ? (
+          ) : !publicPreview && page === 'checkout' ? (
             <Checkout
               mode={data.mode}
               items={items}
@@ -185,14 +185,14 @@ function App() {
               }}
               refresh={refresh}
             />
-          ) : page === 'order' && id ? (
+          ) : !publicPreview && page === 'order' && id ? (
             <Receipt id={id} onShop={() => location.assign('/shop')} />
           ) : (
             <Empty title="We can’t find this page." />
           )}
         </main>
         <Footer />
-        {data.demo && !purchase && <Switcher choose={choose} />}
+        {data.demo && (publicPreview || !purchase) && <Switcher choose={choose} />}
         {panel && <Drawer key={panel} panel={panel} />}
       </div>
     </Market.Provider>

@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CircleCheck,
   ClipboardList,
+  ImageIcon,
   LayoutGrid,
   LogOut,
   Package,
@@ -20,14 +21,16 @@ import type { Dashboard as Data } from '../../shared/types'
 import Editor, { type Selection } from './Editor'
 import Records, { needsWork, upcomingWorkshops, type Section, type Show } from './Records'
 import { cairo, message, money, request, when } from './helpers'
+import { PhotoQueue, hasPhotoFeedback, needsPhotoReview } from './Review'
 
-type Page = 'overview' | Section
+type Page = 'overview' | 'photos' | Section
 type Navigate = (page: Page, filter?: string) => void
 
 const pages = {
   overview: { label: 'Overview', icon: LayoutGrid },
   products: { label: 'Products', icon: Package },
   workshops: { label: 'Workshops', icon: CalendarDays },
+  photos: { label: 'Photos', icon: ImageIcon },
   orders: { label: 'Orders', icon: ShoppingBag },
   stores: { label: 'Shops', icon: Store },
 } as const
@@ -48,6 +51,12 @@ function Overview({ data, go, show }: { data: Data; go: Navigate; show: Show }) 
   const hasSales = ranked.some((p) => sales.has(p.id))
   const featured = (hasSales ? ranked.filter((p) => sales.has(p.id)) : ranked).slice(0, 4)
   const queue = [
+    {
+      label: admin ? 'Photos to review' : 'Photo feedback',
+      count: [...data.products, ...data.workshops].filter(admin ? needsPhotoReview : hasPhotoFeedback).length,
+      action: () => go('photos', admin ? 'pending' : 'feedback'),
+      icon: ImageIcon,
+    },
     {
       label: 'Orders to fulfill',
       count: data.orders.filter(needsWork).length,
@@ -330,6 +339,8 @@ export default function Workspace({ data, setData, onExit, signOut }: WorkspaceP
         <div className="dk-page" key={page + filter}>
           {page === 'overview' ? (
             <Overview data={data} go={go} show={select} />
+          ) : page === 'photos' ? (
+            <PhotoQueue data={data} show={select} initial={filter} />
           ) : (
             <Records section={page} data={data} initial={filter} show={select} />
           )}

@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { CheckoutResponse, Mode, Order, OrderItem } from '../shared/types.ts'
 import type { Database, Query } from './database.ts'
 import type { createIntention, verifyCallback, CallbackResult } from './paymob.ts'
-import { check, currentUser, digest, HttpError } from './security.ts'
+import { check, currentUser, digest, HttpError, receiptSignature } from './security.ts'
 
 export type Payments = {
   createIntention: typeof createIntention
@@ -327,6 +327,11 @@ export function installOrders(
     check(typeof token === 'string' && token.length === 64, 404, 'Order not found.')
     const [order] = await readOrders(db.query, { id: req.params.id, token })
     check(order, 404, 'Order not found.')
+    for (const item of order.items) {
+      if (!item.image.startsWith('/api/images/')) continue
+      const access = receiptSignature(order.id, item.image, digest(token))
+      item.image += '?' + new URLSearchParams({ order: order.id, access })
+    }
     res.json(order)
   })
 

@@ -1,0 +1,209 @@
+.dash .studio {
+  display: grid;
+  gap: 13px;
+  padding: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  .st-bar,
+  .st-size,
+  .st-entry {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .st-bar strong,
+  .st-size span,
+  .st-wait {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--leaf);
+  }
+  .st-bar strong {
+    font-size: 16px;
+  }
+  button {
+    font-size: 13px;
+    color: var(--leaf);
+    font-weight: 590;
+    gap: 5px;
+  }
+  .st-entry button,
+  .st-bar button {
+    border-bottom: 1px solid #c5c7b9;
+    padding-block: 3px;
+  }
+  .st-entry:empty {
+    display: none;
+  }
+  .st-drop {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    padding: 24px 8px;
+    border-radius: 12px;
+    border: 1px dashed #b3b9a8;
+    background: var(--surface);
+  }
+  .st-drop strong {
+    font-size: 15px;
+  }
+  .st-drop small {
+    font-weight: 400;
+  }
+  .st-drop:hover,
+  .st-buttons button:hover {
+    background: #e8eadf;
+  }
+  .st-frame {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #e6e4dc;
+  }
+  .st-clear,
+  .st-frame img {
+    background: repeating-conic-gradient(white 0 25%, #eee 0 50%) 50% / 14px 14px;
+  }
+  .st-frame img {
+    margin: auto;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    max-height: clamp(220px, 35vh, 335px);
+  }
+  .st-compare {
+    background: #171911c7;
+    border-radius: 22px;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    padding: 3px;
+  }
+  .st-compare button {
+    border-radius: 22px;
+    font-size: 12px;
+    padding: 5px 12px;
+    color: white;
+  }
+  .st-compare button[aria-pressed='true'] {
+    background: white;
+    color: var(--ink);
+  }
+  .st-size {
+    font-size: 12px;
+  }
+  .st-tools {
+    display: grid;
+    gap: 13px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-buttons {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .st-buttons button {
+    flex: 1 0 auto;
+    background: var(--surface);
+    border: 1px solid #d8dbcc;
+    border-radius: 10px;
+    min-height: 40px;
+    padding: 8px;
+  }
+  .st-buttons button[aria-expanded='true'],
+  .st-buttons button[aria-pressed='true'] {
+    background: var(--leaf);
+    color: #fff;
+  }
+  .st-palette > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 7px 0 9px;
+    flex-wrap: wrap;
+  }
+  .st-palette button,
+  .st-palette input[type='color'] {
+    border: 1px solid #c7c6bc;
+    width: 29px;
+    height: 29px;
+    border-radius: 50%;
+    padding: 0;
+    cursor: pointer;
+  }
+  .st-palette button[aria-pressed='true'] {
+    outline: 2px solid var(--leaf);
+    outline-offset: 2px;
+  }
+  .st-palette input[type='color'] {
+    border-radius: 7px;
+    padding: 0 3px;
+    background: linear-gradient(120deg, #ddb2b1, #dbdaaf, #a6ccde);
+  }
+  .st-sliders {
+    display: grid;
+    gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  .st-sliders label {
+    grid-template-columns: 70px minmax(0, 1fr) 30px;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .st-sliders input[type='range'] {
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+    height: 27px;
+    accent-color: var(--leaf);
+  }
+  .st-sliders label span {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--dim);
+  }
+  .st-error,
+  .st-note {
+    border-radius: 9px;
+    background: #fce5da;
+    color: #88391e;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .st-note {
+    background: #f4ead9;
+    color: #7c501e;
+  }
+  details {
+    font-size: 13px;
+    color: var(--dim);
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--leaf);
+    font-weight: 580;
+  }
+  details p {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .dash .studio {
+    padding: 12px;
+  }
+  .dash .studio .st-buttons button {
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+}

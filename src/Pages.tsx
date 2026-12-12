@@ -1,3 +1,4 @@
+import { publicPreview, sitePath } from './site'
 import { useState, type ReactNode } from 'react'
 import {
   ArrowUpRight,
@@ -145,9 +146,18 @@ function Categories() {
     <section className="wrap section categories">
       <Heading
         title={
-          ['Shop by category', 'Pick a craft', 'Categories', 'Explore the collection', 'The craft index'][
-            theme - 1
-          ]
+          [
+            'Shop by category',
+            'Pick a craft',
+            'Categories',
+            'Explore the collection',
+            'The craft index',
+            'Shop the mix',
+            'Browse by craft',
+            'On the market',
+            'Find your craft',
+            'Explore by category',
+          ][theme - 1]
         }
         more="View all"
         path="/shop"
@@ -204,7 +214,7 @@ export function Home() {
       )}
       {!products.length && !workshops.length && (
         <Empty title="Our first collection is coming soon.">
-          <a className="primary" href="/seller?signup=1">
+          <a className="primary" href={publicPreview ? sitePath('/workshops', theme) : '/seller?signup=1'}>
             Join as a maker <ArrowUpRight />
           </a>
         </Empty>
@@ -212,7 +222,18 @@ export function Home() {
     </>
   )
 }
-const names = ['The shop', 'The good stuff', 'Shop all', 'The collection', 'The marketplace']
+const names = [
+  'The shop',
+  'The good stuff',
+  'Shop all',
+  'The collection',
+  'The marketplace',
+  'The mix',
+  'All objects',
+  'The bazaar',
+  'The gift garden',
+  'The coastal edit',
+]
 export function Shop() {
   const { categories, data, go, theme, path, open } = useMarket()
   const cat = new URL(path, location.origin).searchParams.get('category') || ''
@@ -262,7 +283,7 @@ export function Shop() {
           </button>
           {categories.map((p) => (
             <button key={p.id} aria-pressed={cat === p.category} onClick={() => go(shopPath(p.category))}>
-              {(theme === 2 || theme === 4) && <img src={p.image} alt="" />}
+              {(theme === 2 || theme === 4 || theme === 10) && <img src={p.image} alt="" />}
               {p.category}
             </button>
           ))}
@@ -380,7 +401,7 @@ export function Workshops() {
   )
 }
 export function Makers({ id }: { id?: string }) {
-  const { data, go } = useMarket()
+  const { data, go, theme } = useMarket()
   const store = data.stores.find((s) => s.id === id)
   const products = data.products.filter((p) => p.storeId === id)
   const sessions = data.workshops.filter((w) => w.storeId === id)
@@ -429,9 +450,9 @@ export function Makers({ id }: { id?: string }) {
       </div>
       <div className="finder">
         <Flower />
-        <h2>Have a craft to share?</h2>
-        <a href="/seller?signup=1" className="primary">
-          Open a shop <ArrowUpRight size={17} />
+        <h2>{publicPreview ? 'Learn from the makers' : 'Have a craft to share?'}</h2>
+        <a href={publicPreview ? sitePath('/workshops', theme) : '/seller?signup=1'} className="primary">
+          {publicPreview ? 'Workshops' : 'Open a shop'} <ArrowUpRight size={17} />
         </a>
       </div>
     </div>
@@ -455,7 +476,7 @@ export function Stepper({ value, max, set }: { value: number; max: number; set: 
   )
 }
 export function Details({ item }: { item: Item }) {
-  const { go, data, open, bag, change } = useMarket()
+  const { go, data, open, bag, change, theme } = useMarket()
   const [n, set] = useState(1)
   const [copied, copy] = useState(false)
   const w = 'startsAt' in item ? item : null
@@ -559,11 +580,11 @@ export function Details({ item }: { item: Item }) {
             <button
               onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(location.origin + detailPath(item))
+                  await navigator.clipboard.writeText(location.origin + sitePath(detailPath(item), theme))
                   copy(true)
                   setTimeout(() => copy(false), 2000)
                 } catch {
-                  window.prompt('Copy this link', location.origin + detailPath(item))
+                  window.prompt('Copy this link', location.origin + sitePath(detailPath(item), theme))
                 }
               }}
             >

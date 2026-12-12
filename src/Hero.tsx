@@ -1,3 +1,6 @@
+import { Mosaic, Noir, Postcard } from './NewHeroes'
+import { Bloom, Tide } from './MoreHeroes'
+import { asset } from './site'
 import { useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Plus, Asterisk, Sparkle } from 'lucide-react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react'
@@ -93,7 +96,7 @@ function Atelier() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8 }}
         >
-          <img src={'/images/' + slide.photo + '.webp'} alt="" fetchPriority="high" />
+          <img src={asset('images/' + slide.photo + '.webp')} alt="" fetchPriority="high" />
         </motion.div>
       </AnimatePresence>
       <div className="wrap">
@@ -341,7 +344,7 @@ function Oasis() {
           <AnimatePresence initial={false}>
             <motion.img
               key={n}
-              src={p?.image || '/images/class1.webp'}
+              src={p?.image || asset('images/class1.webp')}
               alt={p?.name || 'Workshop'}
               initial={{ opacity: 0, scale: 1.13 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -433,6 +436,6 @@ function Journal() {
 }
 export function Hero() {
   const { theme } = useMarket()
-  const Version = [Atelier, Souk, Objects, Oasis, Journal][theme - 1]
+  const Version = [Atelier, Souk, Objects, Oasis, Journal, Mosaic, Noir, Postcard, Bloom, Tide][theme - 1]
   return <Version />
 }

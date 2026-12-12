@@ -1,3 +1,4 @@
+import { publicPreview } from './site'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Gift, Search, Trash2, X } from 'lucide-react'
 import { detailPath, formatDate, price, useMarket, type Item, type Panel } from './market'
@@ -57,13 +58,22 @@ function Bag() {
             <span>Total</span>
             <strong>{price(items.reduce((sum, l) => sum + l.quantity * l.item.price, 0))}</strong>
           </div>
-          <button
-            className="primary"
-            disabled={items.some((l) => l.quantity > l.item.stock) || !!missing.length}
-            onClick={() => go('/checkout')}
-          >
-            Checkout <ArrowRight size={18} />
-          </button>
+          {publicPreview ? (
+            <>
+              <small>Design preview · These sample pieces and workshops aren’t for sale.</small>
+              <button className="primary" onClick={() => go('/shop')}>
+                Continue exploring <ArrowRight size={18} />
+              </button>
+            </>
+          ) : (
+            <button
+              className="primary"
+              disabled={items.some((l) => l.quantity > l.item.stock) || !!missing.length}
+              onClick={() => go('/checkout')}
+            >
+              Checkout <ArrowRight size={18} />
+            </button>
+          )}
         </>
       ) : (
         <Empty title="Your bag is empty">
@@ -231,9 +241,11 @@ export function Drawer({ panel }: { panel: NonNullable<Panel> }) {
             <button onClick={() => open('gift')}>
               Gift finder <Gift size={20} />
             </button>
-            <a href="/seller">
-              Sell on Kenzi <ArrowUpRight size={20} />
-            </a>
+            {!publicPreview && (
+              <a href="/seller">
+                Sell on Kenzi <ArrowUpRight size={20} />
+              </a>
+            )}
           </nav>
         ) : (
           <Explore wishlist={panel === 'saved'} />

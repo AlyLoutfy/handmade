@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import type { Request, Response, RequestHandler } from 'express'
 import type { Dashboard } from '../shared/types.ts'
 import type { Query } from './database.ts'
@@ -17,6 +17,14 @@ export function check(value: unknown, status: number, message: string): asserts 
 
 export function digest(value: string) {
   return createHash('sha256').update(value).digest('hex')
+}
+
+// A receipt can display an old product photo without putting the customer's
+// bearer token in the image URL or making the original upload public.
+export function receiptSignature(orderId: string, image: string, tokenDigest: string) {
+  return createHmac('sha256', tokenDigest)
+    .update(orderId + ':' + image)
+    .digest('hex')
 }
 
 function hash(password: string, salt: string) {
@@ -60,17 +68,22 @@ export function sessions(query: Query, secure: boolean) {
     await query("INSERT INTO sessions VALUES ($1, $2, now() + interval '7 days')", [digest(token), accountId])
     res.cookie(cookie, token, { ...settings, maxAge: 7 * 86400 * 1000 })
   }
-  const authenticate: RequestHandler = async (req, res, next) => {
+  const identify = async (req: Request) => {
+    if (!req.headers.cookie) return undefined
     const [user] = await query<User>(
       `SELECT a.id, a.name, a.email, a.role, a.store_id AS "storeId" FROM accounts a
         JOIN sessions s ON s.account_id=a.id WHERE s.digest=$1 AND s.expires_at > now()`,
       [sessionId(req)],
     )
+    return user
+  }
+  const authenticate: RequestHandler = async (req, res, next) => {
+    const user = await identify(req)
     check(user, 401, 'Please sign in to continue.')
     res.locals.user = user
     next()
   }
-  return { create, destroy, authenticate }
+  return { create, destroy, authenticate, identify }
 }
 
 export const currentUser = (res: Response): User => res.locals.user

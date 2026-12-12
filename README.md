@@ -4,17 +4,24 @@ A working marketplace for handmade goods and in-person workshops in Egypt. Kenzi
 
 ## Pick a design
 
-Open [the comparison page](docs/compare.html) locally for side-by-side desktop and phone previews. The links below are interactive when the local server is running. Use the floating design picker on the homepage or in the shop. A change keeps the current category, saved items and bag. The design picker is hidden outside the local demo.
+[**Try all ten interactive designs on GitHub Pages**](https://alyloutfy.github.io/handmade/). Use the numbers at the bottom or tap the design name on a phone to browse thumbnails. Switch while shopping to keep the current category, saved items and bag. Use the link icon to share that design and page. You can also open the [desktop and phone comparison](docs/compare.html) locally.
+
+The public preview runs on sample data. It has no account access, private dashboards or live checkout. The full app runs locally or on a Node server. The design picker appears only in the preview and local demo.
 
 | Direction | Interactive preview | Phone screenshots | Distinguishing features |
 | --- | --- | --- | --- |
-| 1 · Atelier | [Home](http://127.0.0.1:5173/?design=1) · [Shop](http://127.0.0.1:5173/shop?design=1) | [Home](docs/designs/atelier-390.webp) · [Shop](docs/designs/atelier-shop-390.webp) | Swipe through three craft studios, with subtle camera movement and a warm catalog. |
-| 2 · Souk | [Home](http://127.0.0.1:5173/?design=2) · [Shop](http://127.0.0.1:5173/shop?design=2) | [Home](docs/designs/souk-390.webp) · [Shop](docs/designs/souk-shop-390.webp) | Shuffle clickable prints above a moving ribbon. The shop uses bright outlines and circular filters. |
-| 3 · Objects | [Home](http://127.0.0.1:5173/?design=3) · [Shop](http://127.0.0.1:5173/shop?design=3) | [Home](docs/designs/objects-390.webp) · [Shop](docs/designs/objects-shop-390.webp) | A product gallery with sliding image reveals, a thumbnail rail and a desktop category sidebar. |
-| 4 · Oasis | [Home](http://127.0.0.1:5173/?design=4) · [Shop](http://127.0.0.1:5173/shop?design=4) | [Home](docs/designs/oasis-390.webp) · [Shop](docs/designs/oasis-shop-390.webp) | An arched product portrait, rotating maker stamp and forest-green shop. |
-| 5 · Journal | [Home](http://127.0.0.1:5173/?design=5) · [Shop](http://127.0.0.1:5173/shop?design=5) | [Home](docs/designs/journal-390.webp) · [Shop](docs/designs/journal-shop-390.webp) | Page reveals for featured workshops and a staggered magazine-style shop. |
+| 1 · Atelier | [Home](https://alyloutfy.github.io/handmade/?design=1) · [Shop](https://alyloutfy.github.io/handmade/?design=1#/shop) | [Home](docs/designs/atelier-390.webp) · [Shop](docs/designs/atelier-shop-390.webp) | Swipe through three craft studios, with subtle camera movement and a warm catalog. |
+| 2 · Souk | [Home](https://alyloutfy.github.io/handmade/?design=2) · [Shop](https://alyloutfy.github.io/handmade/?design=2#/shop) | [Home](docs/designs/souk-390.webp) · [Shop](docs/designs/souk-shop-390.webp) | Shuffle clickable prints above a moving ribbon. The shop uses bright outlines and circular filters. |
+| 3 · Objects | [Home](https://alyloutfy.github.io/handmade/?design=3) · [Shop](https://alyloutfy.github.io/handmade/?design=3#/shop) | [Home](docs/designs/objects-390.webp) · [Shop](docs/designs/objects-shop-390.webp) | A product gallery with sliding image reveals, a thumbnail rail and a desktop category sidebar. |
+| 4 · Oasis | [Home](https://alyloutfy.github.io/handmade/?design=4) · [Shop](https://alyloutfy.github.io/handmade/?design=4#/shop) | [Home](docs/designs/oasis-390.webp) · [Shop](docs/designs/oasis-shop-390.webp) | An arched product portrait, rotating maker stamp and forest-green shop. |
+| 5 · Journal | [Home](https://alyloutfy.github.io/handmade/?design=5) · [Shop](https://alyloutfy.github.io/handmade/?design=5#/shop) | [Home](docs/designs/journal-390.webp) · [Shop](docs/designs/journal-shop-390.webp) | Page reveals for featured workshops and a staggered magazine-style shop. |
+| 6 · Mosaic | [Home](https://alyloutfy.github.io/handmade/?design=6) · [Shop](https://alyloutfy.github.io/handmade/?design=6#/shop) | [Home](docs/designs/mosaic-390.webp) · [Shop](docs/designs/mosaic-shop-390.webp) | A lilac storefront with a moving wall of tilted prints and playful typography. |
+| 7 · Noir | [Home](https://alyloutfy.github.io/handmade/?design=7) · [Shop](https://alyloutfy.github.io/handmade/?design=7#/shop) | [Home](docs/designs/noir-390.webp) · [Shop](docs/designs/noir-shop-390.webp) | Monochrome craft photography with cinematic transitions and bright orange details. |
+| 8 · Postcard | [Home](https://alyloutfy.github.io/handmade/?design=8) · [Shop](https://alyloutfy.github.io/handmade/?design=8#/shop) | [Home](docs/designs/postcard-390.webp) · [Shop](docs/designs/postcard-shop-390.webp) | Layered travel postcards, postage stamps and terracotta tones. |
+| 9 · Bloom | [Home](https://alyloutfy.github.io/handmade/?design=9) · [Shop](https://alyloutfy.github.io/handmade/?design=9#/shop) | [Home](docs/designs/bloom-390.webp) · [Shop](docs/designs/bloom-shop-390.webp) | Blush pink florals frame an interactive gallery of oval portraits. |
+| 10 · Tide | [Home](https://alyloutfy.github.io/handmade/?design=10) · [Shop](https://alyloutfy.github.io/handmade/?design=10#/shop) | [Home](docs/designs/tide-390.webp) · [Shop](docs/designs/tide-shop-390.webp) | An expanding product gallery with coastal blues and wave shapes. |
 
-![All five home concepts and the Atelier shop](docs/designs/overview.webp)
+[![All ten storefronts](public/previews/kenzi.jpg)](https://alyloutfy.github.io/handmade/)
 
 ## Run locally
 
@@ -35,6 +42,14 @@ Open [Kenzi](http://127.0.0.1:5173). The Express API runs on port 3001. PGlite p
 
 [Seller screenshot](docs/designs/seller.png) · [Owner screenshot](docs/designs/admin.png) · [How the API and permissions work](docs/api.md)
 
+### Photo studio and review
+
+In the seller workspace choose **New product** and **Try a sample photo** or upload one still JPEG, PNG or WebP. Aim for a clear 1600 × 1600 image in soft daylight. Both sides must be at least 800 px, the aspect ratio at most 2:1 and the file at most 12 MiB and 50 megapixels. The server strips metadata and limits the published WebP to 2000 px on its longest side and 1 MiB.
+
+Use auto light or the manual controls. The optional AI cutout runs on the app server with [U²-NetP](server/models/README.md) and ONNX Runtime. No external AI account is required. Inspect the edges and true colors against the original before submitting. The owner can leave feedback, request a replacement or approve the current photo. A replacement requires a fresh review. See the [review rules](docs/api.md#photo-requirements-and-review) before upgrading a database with existing uploads.
+
+[Before](docs/designs/studio-before.png) · [After](docs/designs/studio-after.png)
+
 ## Stack and services
 
 | Area | Implemented | Suggested for launch |
@@ -49,7 +64,7 @@ Open [Kenzi](http://127.0.0.1:5173). The Express API runs on port 3001. PGlite p
 
 1. **Pick a storefront and brand.** Confirm the name, domain, languages, currency and service area. Replace the fictional maker copy, images, dates and locations with approved content. The [photo prompts](docs/photography.md) describe the built-in image generation used for this preview. Demo imagery lives in [public/images](public/images).
 2. **Confirm the business model.** Decide who charges the customer, commission, delivery per shop, cancellation windows, returns, dispute handling, workshop no-shows, refunds and seller payout timing. This version uses whole EGP, delivery included in list prices and one merchant charge per basket. Confirm collection and settlements with Paymob. Automated seller splits, payouts and refund initiation are outside this implementation.
-3. **Prepare staging.** Connect the private GitHub repository to a Docker web service and provision a dedicated PostgreSQL database. Set server-only variables from [.env.example](.env.example) using [the configuration guide](docs/api.md#configure-a-hosted-environment). Set the correct public HTTPS origin and database URL. Keep all Paymob variables unset for initial catalog testing. Sign in once as the bootstrap owner, then remove the bootstrap credentials from the service environment. Confirm `/api/health` is healthy, `/api/catalog` shows demo false and mode disabled, and demo logins are absent.
+3. **Prepare staging.** Connect the GitHub repository to a Docker web service and provision a dedicated PostgreSQL database. Set server-only variables from [.env.example](.env.example) using [the configuration guide](docs/api.md#configure-a-hosted-environment). Set the correct public HTTPS origin and database URL. Keep all Paymob variables unset for initial catalog testing. Sign in once as the bootstrap owner, then remove the bootstrap credentials from the service environment. Confirm `/api/health` is healthy, `/api/catalog` shows demo false and mode disabled, and demo logins are absent.
 4. **Test payments.** Follow [the Paymob guide](docs/paymob.md) to connect separate test credentials, a card integration ID and the HTTPS callback. Verify a successful charge, decline, abandonment, late payment, refund and seller reconciliation. Never paste live credentials into the frontend, GitHub or chat.
 5. **Complete production operations.** Prepare customer support, maker agreements and reviewed privacy, delivery and return policies. Add email verification, password recovery, owner MFA and order notifications. Set up media retention, alerting, backups and data restore tests. Load test the catalog, orders and uploads before opening registration broadly. Guest favorites and bag are browser-local. Receipts use a tab-scoped token.
 6. **Pilot with real makers.** Use a separate production database and HTTPS origin. Run through signup, moderation, purchase, fulfillment and reconciliation with a small invited group. Switch to live credentials only after approval and successful staging verification. Monitor payment exceptions daily.
@@ -61,6 +76,8 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm run build:pages
+node scripts/check-pages.mjs
 ```
 
-On a Mac with Chrome already installed, use `PW_CHANNEL=chrome npm run test:e2e` instead of installing Chromium. Browser tests use an isolated in-memory database and port 4387. The tests never submit a real payment. Run `npm run format` to format the source.
+On a Mac with Chrome already installed, use `PW_CHANNEL=chrome npm run test:e2e` instead of installing Chromium. Set `PW_CHANNEL=chrome` for the Pages test as well. The [preview workflow](.github/workflows/pages.yml) builds and tests the sample storefront on every main push and publishes only `dist-pages` to GitHub Pages. Browser tests use an isolated in-memory database and port 4387. The tests never submit a real payment. Run `npm run format` to format the source.

@@ -622,3 +622,134 @@ button:disabled {
     transform: none;
   }
 }
+.switcher button.switch-step,
+.mobile-count {
+  display: none;
+}
+.switcher {
+  white-space: nowrap;
+}
+.switch-share span {
+  position: absolute;
+  bottom: 45px;
+  background: #23211e;
+  border-radius: 7px;
+  padding: 9px;
+  color: white;
+}
+.switcher .switch-share {
+  margin-left: 4px;
+}
+.switcher .switch-label {
+  cursor: pointer;
+}
+.picker {
+  border: 0;
+  padding: 0;
+  width: min(1180px, 94vw);
+  max-height: 89dvh;
+  border-radius: 22px;
+  background: #fbf9f4;
+  color: #27241f;
+  overscroll-behavior: contain;
+}
+.picker[open] {
+  animation: rise 0.38s both;
+}
+.picker::backdrop {
+  background: #110e09a8;
+  backdrop-filter: blur(8px);
+}
+body:has(.picker[open]) {
+  overflow: hidden;
+}
+.picker > div {
+  padding: 30px;
+}
+.picker-title,
+.preview-grid button span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.picker-title {
+  margin-bottom: 24px;
+}
+.picker-title h2 {
+  font: 470 34px 'Fraunces Variable';
+  letter-spacing: -0.04em;
+}
+.picker-title p {
+  font: 400 15px/1.5 'DM Sans Variable';
+  color: #6c655f;
+  margin-top: 4px;
+}
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+.preview-grid button {
+  border: 1.5px solid #0001;
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+  transition: transform 0.25s;
+  text-align: left;
+}
+.preview-grid button[aria-pressed='true'] {
+  border-color: #312d24;
+  box-shadow: 0 0 0 1px;
+}
+.preview-grid button span {
+  padding: 11px;
+  font: 600 14px 'DM Sans Variable';
+}
+.preview-grid img {
+  aspect-ratio: 1.5;
+}
+.preview-grid button:hover {
+  transform: translateY(-3px);
+}
+@media (max-width: 860px) {
+  .preview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .switcher .option,
+  .desktop-count {
+    display: none;
+  }
+  .switcher button.switch-step {
+    display: flex;
+  }
+  .mobile-count {
+    display: block;
+  }
+  .switcher button {
+    min-width: 33px;
+    height: 35px;
+  }
+  .switcher .switch-label {
+    padding-inline: 8px 10px;
+  }
+  .picker > div {
+    padding: 17px;
+  }
+  .picker-title h2 {
+    font-size: 27px;
+  }
+  .picker-title p {
+    font-size: 13px;
+  }
+  .preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .preview-grid button span {
+    padding: 8px;
+    font-size: 12px;
+  }
+}

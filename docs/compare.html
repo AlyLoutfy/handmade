@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kenzi · Compare the five storefronts</title>
+  <title>Kenzi · Compare the ten storefronts</title>
   <style>
     *{box-sizing:border-box}
     body{background:#eeeae3;color:#29261f;margin:0;font:15px/1.5 system-ui,sans-serif}
@@ -28,12 +28,12 @@
 </head>
 <body>
 <header>
-  <div><h1>Kenzi · Five storefronts</h1><p>Compare each homepage and shop. Select an image for a closer look. The interactive links use the local preview at port 5173.</p></div>
+  <div><h1>Kenzi · Ten storefronts</h1><p>Compare each homepage and shop. Select an image for a closer look. Open the interactive preview to try the animations and switch designs.</p></div>
   <nav><button aria-pressed="true" data-size="1440">Desktop</button><button aria-pressed="false" data-size="390">Phone</button></nav>
 </header>
 <main></main>
 <script>
- const designs = ['Atelier','Souk','Objects','Oasis','Journal']
+ const designs = ['Atelier','Souk','Objects','Oasis','Journal','Mosaic','Noir','Postcard','Bloom','Tide']
  function show(size){
    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)))
    document.body.classList.toggle('phone',size==='390')
@@ -43,7 +43,7 @@
      const n=index+1
      const name=title.toLowerCase()
      const section=document.createElement('section')
-     section.innerHTML='<div class="title"><h2><small>0'+n+'</small>'+title+'</h2><div><a href="http://127.0.0.1:5173/?design='+n+'">Try home ↗</a><a href="http://127.0.0.1:5173/shop?design='+n+'">Try shop ↗</a></div></div><div class="pair"></div>'
+     section.innerHTML='<div class="title"><h2><small>'+String(n).padStart(2,'0')+'</small>'+title+'</h2><div><a href="https://alyloutfy.github.io/handmade/?design='+n+'">Try home ↗</a><a href="https://alyloutfy.github.io/handmade/?design='+n+'#/shop">Try shop ↗</a></div></div><div class="pair"></div>'
      for(const suffix of ['','-shop']){
        const file='designs/'+name+suffix+'-'+size+'.webp'
        const a=document.createElement('a')

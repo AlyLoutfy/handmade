@@ -15,7 +15,8 @@
     "start": "node --env-file-if-exists=.env server/index.ts",
     "test": "node --test server/*.test.ts",
     "test:e2e": "npm run build && playwright test",
-    "format": "prettier --write src server shared tests *.ts"
+    "format": "prettier --write src server shared tests *.ts",
+    "build:pages": "vite build --mode pages --base=/handmade/ --outDir=dist-pages"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -28,6 +29,7 @@
     "express-rate-limit": "^8.7.6",
     "lucide-react": "^1.91.0",
     "motion": "^15.0.2",
+    "onnxruntime-web": "^1.31.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

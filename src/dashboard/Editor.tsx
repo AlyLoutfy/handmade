@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Archive, Check, ExternalLink, ImagePlus, LoaderCircle, Pencil, X } from 'lucide-react'
+import { Archive, ExternalLink, LoaderCircle, Pencil, X } from 'lucide-react'
 import type {
   Dashboard as Data,
   ListingStatus,
@@ -10,6 +10,9 @@ import type {
   StoreStatus,
 } from '../../shared/types'
 import { cairoInput, message, money, request, when, workshopTime } from './helpers'
+
+import PhotoStudio, { type PhotoHandle } from './PhotoStudio'
+import { PhotoPreview, ReviewActions, PhotoHistory } from './Review'
 
 type Item = ManagedProduct | ManagedWorkshop
 type Save = (work: () => Promise<unknown>, success: string) => void
@@ -26,39 +29,6 @@ export function Status({ value }: { value: string }) {
   return <span className={'dk-status dk-' + value}>{value}</span>
 }
 
-function Photo({ initial }: { initial?: string }) {
-  const [preview, setPreview] = useState('')
-  useEffect(
-    () => () => {
-      if (preview) URL.revokeObjectURL(preview)
-    },
-    [preview],
-  )
-  return (
-    <label className="dk-photo">
-      {preview || initial ? <img src={preview || initial} alt="Listing preview" /> : <ImagePlus size={30} />}
-      <span>
-        <strong>{preview || initial ? 'Replace photo' : 'Upload a photo'}</strong>
-        <small>JPG, PNG or WebP · 8 MB max</small>
-      </span>
-      <input
-        type="file"
-        name="photo"
-        required={!initial}
-        accept="image/png,image/jpeg,image/webp"
-        onChange={(e) => {
-          const input = e.currentTarget
-          const file = input.files?.[0]
-          const tooLarge = file && file.size > 8 * 1024 ** 2
-          input.setCustomValidity(tooLarge ? 'Please choose a photo under 8 MB.' : '')
-          input.reportValidity()
-          setPreview(file && !tooLarge ? URL.createObjectURL(file) : '')
-        }}
-      />
-    </label>
-  )
-}
-
 function ListingForm({
   item,
   isWorkshop,
@@ -71,6 +41,7 @@ function ListingForm({
   save: Save
 }) {
   const admin = data.user.role === 'admin'
+  const photo = useRef<PhotoHandle>(null)
   const workshop = item && 'startsAt' in item ? item : undefined
   const hasBookings =
     workshop && data.orders.some((o) => o.status === 'paid' && o.items.some((i) => i.id === workshop.id))
@@ -99,11 +70,10 @@ function ListingForm({
         if ('startsAt' in details && details.startsAt && Date.parse(details.startsAt) <= Date.now()) {
           throw new Error('Choose a future workshop date.')
         }
-        const file = form.get('photo')
-        const image =
-          file instanceof File && file.size
-            ? (await request<{ image: string }>('images', 'POST', file)).image
-            : item?.image
+        const image = await photo.current!.upload()
+        if (item?.photo.status === 'rejected' && item.image === image) {
+          throw new Error('Replace or improve the rejected photo before submitting again.')
+        }
         const payload = {
           kind: noun,
           name: get('name'),
@@ -137,7 +107,8 @@ function ListingForm({
           </select>
         </label>
       )}
-      <Photo initial={item?.image} />
+      {item && <PhotoHistory item={item} editing />}
+      <PhotoStudio ref={photo} initial={item?.image} demo={data.demo} />
       <label>
         {isWorkshop ? 'Workshop title' : 'Product name'}
         <input name="name" required defaultValue={item?.name} minLength={2} maxLength={120} />
@@ -229,7 +200,11 @@ function ListingForm({
           </label>
         </>
       )}
-      {!admin && (
+      {admin ? (
+        <p className="dk-hint">
+          New and replaced photos need your approval before the listing can appear in the marketplace.
+        </p>
+      ) : (
         <p className="dk-hint">
           {item?.status === 'approved'
             ? 'Saving will hide this listing until we review your changes.'
@@ -255,101 +230,101 @@ function ListingDetails({ item, data, edit, save }: { item: Item; data: Data; ed
       status === 'pending' ? 'Listing submitted for review.' : 'Listing ' + status + '.',
     )
   return (
-    <div className="dk-detail">
-      <img className="dk-hero" src={item.image} alt={item.name} />
-      <div className="dk-pair">
-        <span>{shop?.name}</span>
-        <Status value={item.status} />
-      </div>
-      <h3>{item.name}</h3>
-      <p className="dk-desc">{item.description}</p>
-      <dl>
-        <div>
-          <dt>Price</dt>
-          <dd>{money(item.price)}</dd>
+    <div className="dk-photo-detail">
+      <PhotoPreview item={item} />
+      <div className="dk-detail">
+        <div className="dk-pair">
+          <span>{shop?.name}</span>
+          <Status value={item.status} />
         </div>
-        <div>
-          <dt>{isWorkshop ? 'Seats left' : 'In stock'}</dt>
-          <dd>{item.stock}</dd>
-        </div>
-        <div>
-          <dt>{isWorkshop ? 'Booked' : 'Sold'}</dt>
-          <dd>{sold}</dd>
-        </div>
-        {isWorkshop ? (
-          <>
-            <div>
-              <dt>Starts in Cairo</dt>
-              <dd>{when(item.startsAt)}</dd>
-            </div>
-            <div>
-              <dt>Venue</dt>
-              <dd>
-                <a href={item.mapsUrl} rel="noreferrer" target="_blank">
-                  {item.location} <ExternalLink size={13} />
-                </a>
-              </dd>
-            </div>
-          </>
-        ) : (
+        <h3>{item.name}</h3>
+        <p className="dk-desc">{item.description}</p>
+        <PhotoHistory item={item} />
+        {!admin && item.photo.status === 'rejected' && (
+          <button className="dk-btn" onClick={edit}>
+            <Pencil size={15} /> Replace photo
+          </button>
+        )}
+        <dl>
           <div>
-            <dt>Category</dt>
-            <dd>{item.category}</dd>
+            <dt>Price</dt>
+            <dd>{money(item.price)}</dd>
           </div>
-        )}
-      </dl>
-      {isWorkshop && sold > 0 && (
-        <details className="dk-bookings">
-          <summary>Paid bookings ({sales.length})</summary>
-          {sales.map(({ order, line }) => (
-            <div key={order.id} className="dk-address">
-              <div className="dk-pair">
-                <strong>{order.customer.name}</strong>
-                <span>
-                  {line.quantity} {line.quantity === 1 ? 'seat' : 'seats'}
-                </span>
+          <div>
+            <dt>{isWorkshop ? 'Seats left' : 'In stock'}</dt>
+            <dd>{item.stock}</dd>
+          </div>
+          <div>
+            <dt>{isWorkshop ? 'Booked' : 'Sold'}</dt>
+            <dd>{sold}</dd>
+          </div>
+          {isWorkshop ? (
+            <>
+              <div>
+                <dt>Starts in Cairo</dt>
+                <dd>{when(item.startsAt)}</dd>
               </div>
-              <a href={'mailto:' + order.customer.email}>{order.customer.email}</a>
-              <a href={'tel:' + order.customer.phone}>{order.customer.phone}</a>
-              {line.startsAt && (
-                <small>
-                  {when(line.startsAt)} · {line.location}
-                </small>
-              )}
+              <div>
+                <dt>Venue</dt>
+                <dd>
+                  <a href={item.mapsUrl} rel="noreferrer" target="_blank">
+                    {item.location} <ExternalLink size={13} />
+                  </a>
+                </dd>
+              </div>
+            </>
+          ) : (
+            <div>
+              <dt>Category</dt>
+              <dd>{item.category}</dd>
             </div>
-          ))}
-        </details>
-      )}
-      {shop && shop.status !== 'approved' && (
-        <p className="dk-hint">This listing stays hidden until the shop is approved.</p>
-      )}
-      <div className="dk-actions">
-        {admin && item.status !== 'approved' && (
-          <button className="dk-btn" onClick={() => update('approved')}>
-            <Check size={16} />
-            Approve
-          </button>
+          )}
+        </dl>
+        {isWorkshop && sold > 0 && (
+          <details className="dk-bookings">
+            <summary>Paid bookings ({sales.length})</summary>
+            {sales.map(({ order, line }) => (
+              <div key={order.id} className="dk-address">
+                <div className="dk-pair">
+                  <strong>{order.customer.name}</strong>
+                  <span>
+                    {line.quantity} {line.quantity === 1 ? 'seat' : 'seats'}
+                  </span>
+                </div>
+                <a href={'mailto:' + order.customer.email}>{order.customer.email}</a>
+                <a href={'tel:' + order.customer.phone}>{order.customer.phone}</a>
+                {line.startsAt && (
+                  <small>
+                    {when(line.startsAt)} · {line.location}
+                  </small>
+                )}
+              </div>
+            ))}
+          </details>
         )}
-        {admin && ['pending', 'approved'].includes(item.status) && (
-          <button className="dk-btn dk-danger" onClick={() => update('rejected')}>
-            Reject
-          </button>
+        {shop && shop.status !== 'approved' && (
+          <p className="dk-hint">This listing stays hidden until the shop is approved.</p>
         )}
-        {!admin && ['rejected', 'archived'].includes(item.status) && (
-          <button className="dk-btn" onClick={() => update('pending')}>
-            Submit for review
-          </button>
-        )}
-        <button className="dk-btn dk-outline" onClick={edit}>
-          <Pencil size={15} />
-          Edit
-        </button>
-        {item.status !== 'archived' && (
-          <button className="dk-btn dk-outline" onClick={() => update('archived')}>
-            <Archive size={15} />
-            Archive
-          </button>
-        )}
+        {admin && <ReviewActions item={item} save={save} />}
+        <div className="dk-actions">
+          {!admin && ['rejected', 'archived'].includes(item.status) && item.photo.status !== 'rejected' && (
+            <button className="dk-btn" onClick={() => update('pending')}>
+              Submit for review
+            </button>
+          )}
+          {(admin || item.photo.status !== 'rejected') && (
+            <button className="dk-btn dk-outline" onClick={edit}>
+              <Pencil size={15} />
+              Edit
+            </button>
+          )}
+          {item.status !== 'archived' && (
+            <button className="dk-btn dk-outline" onClick={() => update('archived')}>
+              <Archive size={15} />
+              Archive
+            </button>
+          )}
+        </div>
       </div>
     </div>
   )

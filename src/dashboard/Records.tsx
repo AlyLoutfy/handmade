@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ChevronRight, Download, Search } from 'lucide-react'
+import { ChevronRight, Download, MessageSquare, Search } from 'lucide-react'
 import type { Dashboard as Data, Order } from '../../shared/types'
 import { type Selection, Status } from './Editor'
 import { money, when } from './helpers'
+import { hasPhotoFeedback } from './Review'
 
 export type Section = 'products' | 'workshops' | 'stores' | 'orders'
 export type Show = (item: Selection) => void
@@ -221,6 +222,12 @@ export default function Records({
               <span>
                 <strong>{title}</strong>
                 <small>{sub}</small>
+                {'photo' in row && hasPhotoFeedback(row) && (
+                  <small className="dk-feedback-link">
+                    <MessageSquare size={13} />
+                    {row.photo.status === 'rejected' ? 'Replace photo' : 'Photo feedback'}
+                  </small>
+                )}
               </span>
             </span>
             <span className="dk-amount">{price}</span>

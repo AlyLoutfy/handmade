@@ -101,6 +101,22 @@ export const schema = [
   'CREATE INDEX IF NOT EXISTS listing_store ON listings(store_id)',
   'ALTER TABLE listings ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 1',
   'ALTER TABLE stores ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 1',
+  'ALTER TABLE images ADD COLUMN IF NOT EXISTS metadata jsonb',
+  `ALTER TABLE listings ADD COLUMN IF NOT EXISTS photo_status text
+    CHECK (photo_status IN ('pending','approved','rejected') AND (status <> 'approved' OR photo_status='approved'))`,
+  'CREATE INDEX IF NOT EXISTS listings_image ON listings(image)',
+  `CREATE TABLE IF NOT EXISTS photo_comments (
+    id text PRIMARY KEY,
+    listing_id text NOT NULL REFERENCES listings(id),
+    image text NOT NULL,
+    revision integer NOT NULL,
+    actor_id text NOT NULL REFERENCES accounts(id),
+    action text NOT NULL CHECK (action IN ('approved','rejected','comment')),
+    message text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+    UNIQUE (listing_id, revision)
+  )`,
+  'CREATE INDEX IF NOT EXISTS comment_image ON photo_comments(image)',
   `CREATE TABLE IF NOT EXISTS orders (
     id text PRIMARY KEY,
     key_digest text UNIQUE NOT NULL,
@@ -130,6 +146,7 @@ export const schema = [
     PRIMARY KEY (order_id, listing_id)
   )`,
   'CREATE INDEX IF NOT EXISTS fulfillment_store ON order_items(store_id, order_id)',
+  'CREATE INDEX IF NOT EXISTS receipt_image ON order_items(image)',
   'ALTER TABLE order_items ADD COLUMN IF NOT EXISTS workshop jsonb',
   `CREATE TABLE IF NOT EXISTS payment_events (
     order_id text NOT NULL REFERENCES orders(id),

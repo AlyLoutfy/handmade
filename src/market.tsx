@@ -2,8 +2,19 @@ import { createContext, useContext } from 'react'
 import type { Catalog, Product, Workshop } from '../shared/types'
 export type Item = Product | Workshop
 export type Panel = 'bag' | 'saved' | 'search' | 'menu' | 'gift' | null
-export type Theme = 1 | 2 | 3 | 4 | 5
-export const designs = ['Atelier', 'Souk', 'Objects', 'Oasis', 'Journal']
+export type Theme = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
+export const designs = [
+  'Atelier',
+  'Souk',
+  'Objects',
+  'Oasis',
+  'Journal',
+  'Mosaic',
+  'Noir',
+  'Postcard',
+  'Bloom',
+  'Tide',
+]
 export const shopPath = (cat: string) => '/shop?category=' + encodeURIComponent(cat)
 export const detailPath = (p: Item) => ('category' in p ? '/product/' : '/workshop/') + encodeURIComponent(p.id)
 export const price = (n: number) => 'EGP ' + n.toLocaleString('en-US')

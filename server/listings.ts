@@ -1,11 +1,12 @@
-import { randomUUID } from 'node:crypto'
+import { randomUUID, timingSafeEqual } from 'node:crypto'
 import express, { type Express, type RequestHandler } from 'express'
 import { rateLimit } from 'express-rate-limit'
-import sharp from 'sharp'
 import { z } from 'zod'
-import type { ListingStatus, Product, Store, Workshop } from '../shared/types.ts'
+import { PHOTO_LIMITS, PHOTO_TYPES } from '../shared/photos.ts'
+import type { ListingStatus, PhotoReview, Product, Store, Workshop } from '../shared/types.ts'
 import type { Database, Query } from './database.ts'
-import { check, currentUser, HttpError } from './security.ts'
+import { preparePhoto } from './photos.ts'
+import { check, currentUser, receiptSignature, type sessions } from './security.ts'
 
 export const storeFields = {
   name: z.string().trim().min(2).max(120),
@@ -68,6 +69,7 @@ export async function saveListing(
   storeId: string,
   item: Product | Workshop,
   status: ListingStatus,
+  photoStatus: PhotoReview['status'],
   update = false,
 ) {
   const values = [
@@ -84,11 +86,12 @@ export async function saveListing(
     'location' in item ? item.location : null,
     'mapsUrl' in item ? item.mapsUrl : null,
     status,
+    photoStatus,
   ]
   if (update) {
     const changed = await query(
       `UPDATE listings SET name=$4,description=$5,price=$6,stock=$7,image=$8,
-      category=$9,starts_at=$10,location=$11,maps_url=$12,status=$13,revision=revision+1
+      category=$9,starts_at=$10,location=$11,maps_url=$12,status=$13,photo_status=$14,revision=revision+1
       WHERE id=$1 AND store_id=$2 AND kind=$3 RETURNING id`,
       values,
     )
@@ -96,12 +99,21 @@ export async function saveListing(
   } else {
     await query(
       `INSERT INTO listings
-      (id,store_id,kind,name,description,price,stock,image,category,starts_at,location,maps_url,status)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      (id,store_id,kind,name,description,price,stock,image,category,starts_at,location,maps_url,status,photo_status)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
       values,
     )
   }
 }
+
+const moderationColumns = `, l.status, l.revision, jsonb_build_object(
+    'status', l.photo_status,
+    'metadata', (SELECT metadata FROM images WHERE id = substring(l.image FROM '^/api/images/(.*)$')),
+    'comments', COALESCE((SELECT jsonb_agg(jsonb_build_object(
+      'id', c.id, 'image', c.image, 'revision', c.revision, 'createdAt', c.created_at,
+      'action', c.action, 'message', c.message) ORDER BY c.revision DESC)
+      FROM photo_comments c WHERE c.listing_id=l.id), '[]'::jsonb)
+  ) AS photo`
 
 /** No email, moderation metadata, hidden shops or expired workshops in the public response. */
 export async function catalog(query: Query, scope: 'public' | 'admin' | { storeId: string }) {
@@ -117,9 +129,9 @@ export async function catalog(query: Query, scope: 'public' | 'admin' | { storeI
   const rows = await query<Product & Workshop & { kind: string }>(
     `SELECT l.id,l.store_id AS "storeId",
     l.name,l.description,l.price,l.stock,l.image,l.category,l.starts_at AS "startsAt",l.location,
-    l.maps_url AS "mapsUrl",l.kind${storefront ? '' : ',l.status,l.revision'}
+    l.maps_url AS "mapsUrl",l.kind${storefront ? '' : moderationColumns}
     FROM listings l JOIN stores s ON s.id=l.store_id WHERE ${storeFilter}
-    ${storefront ? "AND l.status='approved' AND (l.starts_at IS NULL OR l.starts_at>now())" : ''}
+    ${storefront ? "AND l.status='approved' AND l.photo_status='approved' AND (l.starts_at IS NULL OR l.starts_at>now())" : ''}
     ORDER BY l.starts_at ASC NULLS LAST, l.created_at ASC`,
     args,
   )
@@ -132,48 +144,87 @@ export async function catalog(query: Query, scope: 'public' | 'admin' | { storeI
   return { stores, products, workshops }
 }
 
-export function installListings(app: Express, db: Database, auth: RequestHandler) {
+type LockedListing = {
+  store_id: string
+  status: ListingStatus
+  image: string
+  revision: number
+  photo_status: PhotoReview['status']
+}
+
+async function lockListing(query: Query, id: string) {
+  const [existing] = await query<LockedListing>(
+    'SELECT store_id,status,image,revision,photo_status FROM listings WHERE id=$1 FOR UPDATE',
+    [id],
+  )
+  return existing
+}
+
+const decision = z.object({
+  status: z.enum(['approved', 'rejected', 'archived', 'pending']).optional(),
+  comment: z.string().trim().max(1500).optional(),
+  photoApproved: z.boolean().optional(),
+  photoRejected: z.boolean().optional(),
+})
+
+export function installListings(app: Express, db: Database, session: ReturnType<typeof sessions>) {
+  const auth = session.authenticate
   app.post(
     '/api/images',
     auth,
     rateLimit({
       windowMs: 15 * 60_000,
       limit: 50,
+      keyGenerator: (_req, res) => currentUser(res).id,
       message: { error: 'Upload limit reached. Please try again in 15 minutes.' },
     }),
-    express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '8mb' }),
+    express.raw({ type: PHOTO_TYPES, limit: PHOTO_LIMITS.maxBytes, inflate: false }),
     async (req, res) => {
-      check(Buffer.isBuffer(req.body), 415, 'Upload a JPEG, PNG or WebP photo.')
       const id = randomUUID()
-      let photo: Buffer
-      try {
-        const input = sharp(req.body, { limitInputPixels: 32_000_000, failOn: 'error' })
-        const metadata = await input.metadata()
-        check(['jpeg', 'png', 'webp'].includes(metadata.format), 415, 'Unsupported image.')
-        photo = await input
-          .rotate()
-          .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
-          .webp({ quality: 85 })
-          .toBuffer()
-      } catch {
-        throw new HttpError(415, 'Use a valid JPEG, PNG or WebP photo under 32 megapixels.')
-      }
-      await db.query('INSERT INTO images(id,account_id,data) VALUES($1,$2,$3)', [
+      const { photo, metadata } = await preparePhoto(req.body)
+      await db.query('INSERT INTO images(id,account_id,data,metadata) VALUES($1,$2,$3,$4)', [
         id,
         currentUser(res).id,
         photo,
+        JSON.stringify(metadata),
       ])
-      res.status(201).json({ image: '/api/images/' + id })
+      res.status(201).json({ image: '/api/images/' + id, metadata })
     },
   )
 
   app.get('/api/images/:id', async (req, res) => {
-    const [image] = await db.query<{ data: Uint8Array }>('SELECT data FROM images WHERE id=$1', [req.params.id])
+    const path = '/api/images/' + req.params.id
+    const user = await session.identify(req)
+    const { order, access } = req.query
+    let receipt = false
+    if (typeof order === 'string' && typeof access === 'string' && /^[a-f0-9]{64}$/.test(access)) {
+      const [row] = await db.query<{ token_digest: string }>(
+        `SELECT o.token_digest FROM orders o JOIN order_items i ON i.order_id=o.id
+          WHERE o.id=$1 AND i.image=$2`,
+        [order, path],
+      )
+      receipt = Boolean(
+        row &&
+        timingSafeEqual(
+          Buffer.from(access, 'hex'),
+          Buffer.from(receiptSignature(order, path, row.token_digest), 'hex'),
+        ),
+      )
+    }
+    // A URL alone grants access only while a shop and this exact image are live.
+    const [image] = await db.query<{ data: Uint8Array }>(
+      `SELECT data FROM images WHERE id=$1 AND (
+        $2 OR account_id=$3 OR EXISTS (
+          SELECT 1 FROM listings l JOIN stores s ON s.id=l.store_id WHERE l.image=$4 AND
+          (l.store_id=$5 OR (s.status='approved' AND l.status='approved' AND l.photo_status='approved'
+            AND (l.starts_at IS NULL OR l.starts_at>now()))))
+        OR EXISTS (SELECT 1 FROM photo_comments c JOIN listings l ON l.id=c.listing_id
+          WHERE c.image=$4 AND l.store_id=$5)
+        OR EXISTS (SELECT 1 FROM order_items i WHERE i.image=$4 AND i.store_id=$5))`,
+      [req.params.id, receipt || user?.role === 'admin', user?.id ?? null, path, user?.storeId ?? null],
+    )
     check(image, 404, 'Image not found.')
-    res
-      .set('Cache-Control', 'public,max-age=31536000,immutable')
-      .type('image/webp')
-      .send(Buffer.from(image.data))
+    res.set('Cache-Control', 'private,no-store').type('image/webp').send(Buffer.from(image.data))
   })
 
   const write: RequestHandler = async (req, res) => {
@@ -181,22 +232,24 @@ export function installListings(app: Express, db: Database, auth: RequestHandler
     const form = listingForm.parse(req.body)
     const id = typeof req.params.id === 'string' ? req.params.id : null
     await db.transaction(async (query) => {
-      const [existing] = id
-        ? await query<{ store_id: string; status: ListingStatus; image: string; revision: number }>(
-            'SELECT store_id,status,image,revision FROM listings WHERE id=$1 FOR UPDATE',
-            [id],
-          )
-        : []
+      const existing = id ? await lockListing(query, id) : undefined
       check(!id || existing, 404, 'Listing not found.')
       const owner = existing?.store_id ?? user.storeId ?? form.storeId
       check(owner, 400, 'Choose a shop first.')
       check(!user.storeId || user.storeId === owner, 403, 'This listing is in a different shop.')
       if (existing) check(existing.revision === revision.parse(req.body.revision), 409, stale)
       check((await query('SELECT id FROM stores WHERE id=$1', [owner])).length, 404, 'Shop not found.')
-      const upload = uploadPattern.exec(form.image)
-      if (upload && form.image !== existing?.image) {
-        const [image] = await query('SELECT id FROM images WHERE id=$1 AND account_id=$2', [upload[1], user.id])
+      const replacing = form.image !== existing?.image
+      if (replacing) {
+        const upload = uploadPattern.exec(form.image)
+        check(upload, 400, 'Upload a new photo for this listing.')
+        const [image] = await query(
+          'SELECT id FROM images WHERE id=$1 AND account_id=$2 AND metadata IS NOT NULL',
+          [upload[1], user.id],
+        )
         check(image, 400, 'Please upload your photo again.')
+      } else {
+        check(existing?.photo_status !== 'rejected', 409, 'Replace the photo before resubmitting.')
       }
       const key = id ?? randomUUID()
       await saveListing(
@@ -204,7 +257,8 @@ export function installListings(app: Express, db: Database, auth: RequestHandler
         key,
         owner,
         { ...form, id: key, storeId: owner },
-        user.role === 'admin' ? (existing?.status ?? 'approved') : 'pending',
+        user.role === 'admin' && existing && !replacing ? existing.status : 'pending',
+        existing && !replacing ? existing.photo_status : 'pending',
         Boolean(id),
       )
     })
@@ -212,20 +266,78 @@ export function installListings(app: Express, db: Database, auth: RequestHandler
   }
   app.post('/api/listings', auth, write)
   app.put('/api/listings/:id', auth, write)
-  app.patch('/api/listings/:id', auth, async (req, res) => {
-    const { status } = z
-      .object({ status: z.enum(['approved', 'rejected', 'archived', 'pending']) })
-      .parse(req.body)
-    const user = currentUser(res)
-    check(user.role === 'admin' || ['archived', 'pending'].includes(status), 403, 'Owner approval required.')
-    const changed = await db.query(
-      `UPDATE listings SET status=$1,revision=revision+1 WHERE id=$2
-      AND ($3::text IS NULL OR store_id=$3) AND revision=$4 RETURNING id`,
-      [status, req.params.id, user.storeId, revision.parse(req.body.revision)],
-    )
-    check(changed.length, 409, stale)
-    res.json({ ok: true })
-  })
+
+  const moderate =
+    (commentOnly: boolean): RequestHandler =>
+    async (req, res) => {
+      const user = currentUser(res)
+      const { status, comment, photoApproved, photoRejected } = decision.parse(req.body)
+      const id = String(req.params.id)
+      const admin = user.role === 'admin'
+      if (commentOnly) {
+        check(admin, 403, 'Only the owner can comment on a photo.')
+        check(
+          comment && !status && !photoApproved && !photoRejected,
+          400,
+          'Send a comment without changing the status.',
+        )
+      } else {
+        check(status, 400, 'Choose a listing status.')
+        check(
+          admin || (['archived', 'pending'].includes(status) && !comment && !photoApproved && !photoRejected),
+          403,
+          'Owner approval required.',
+        )
+        check(!photoApproved || status === 'approved', 400, 'Approve the photo with its listing.')
+        check(
+          !photoRejected || (status === 'rejected' && comment),
+          400,
+          'Explain what the seller should change in the photo.',
+        )
+      }
+
+      await db.transaction(async (query) => {
+        const listing = await lockListing(query, id)
+        check(
+          listing &&
+            (admin || user.storeId === listing.store_id) &&
+            listing.revision === revision.parse(req.body.revision),
+          409,
+          stale,
+        )
+        const photoStatus = photoApproved ? 'approved' : photoRejected ? 'rejected' : listing.photo_status
+        if (status === 'approved') {
+          check(photoStatus === 'approved', 400, 'Review and approve the current photo first.')
+          if (listing.photo_status !== 'approved') {
+            const upload = uploadPattern.exec(listing.image)
+            check(
+              upload &&
+                (await query('SELECT id FROM images WHERE id=$1 AND metadata IS NOT NULL', [upload[1]])).length,
+              409,
+              'Replace this photo with a checked upload before publishing.',
+            )
+          }
+        }
+        if (status === 'pending')
+          check(photoStatus !== 'rejected', 409, 'Replace the photo before resubmitting.')
+        if (comment || photoApproved || photoRejected) {
+          const action = photoApproved ? 'approved' : photoRejected ? 'rejected' : 'comment'
+          await query(
+            `INSERT INTO photo_comments(id,listing_id,image,revision,actor_id,action,message)
+          VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+            [randomUUID(), id, listing.image, listing.revision, user.id, action, comment ?? ''],
+          )
+        }
+        await query('UPDATE listings SET status=$1,photo_status=$2,revision=revision+1 WHERE id=$3', [
+          status ?? listing.status,
+          photoStatus,
+          id,
+        ])
+      })
+      res.json({ ok: true })
+    }
+  app.patch('/api/listings/:id', auth, moderate(false))
+  app.post('/api/listings/:id/comments', auth, moderate(true))
 
   app.put('/api/stores/:id', auth, async (req, res) => {
     const user = currentUser(res)

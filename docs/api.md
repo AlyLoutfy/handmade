@@ -7,7 +7,7 @@ The Node 24 API serves the storefront and both dashboards from one origin. Expre
 1. Run `npm ci` and `npm run dev` from the project root. Open Vite’s local URL. Its `/api` proxy reaches the API at `127.0.0.1:3001`. Leave `.env` absent for the demo.
 2. Choose a demo login from the seller or admin page. The first maker is `maker@demo.test` and the owner is `owner@demo.test`. The local password is `handmade-demo`. The remaining seeded sellers use `maker2@demo.test`, `maker3@demo.test` and so on.
 3. Try a combined workshop and product checkout with fictional details. Demo orders immediately become paid and consume inventory. No payment provider is contacted. Sign in as the seller to mark an item shipped or a workshop completed. The admin can see the entire purchase.
-4. Submit a new shop application. Add an item, sign out, then approve both the shop and listing as the owner. Revisit the shop to see it publicly.
+4. Submit a new shop application. Add an item with a clear photo, sign out, then open the owner dashboard. Approve the shop, inspect the current photo at full size, check the sign-off box and approve the listing. Revisit the shop to see it publicly.
 
 The local Postgres engine is PGlite. It keeps demo data under `.data/marketplace` between restarts. Run one API process per local database. For a fresh demo, stop the server and set `DATA_DIR` to a new empty directory before restarting. Sample shops and future workshops are created once per database. Demo mode is local only. Keep it private and use fictitious customer details.
 
@@ -31,7 +31,7 @@ The server automatically creates tables on startup. Hosted databases begin with 
 
 ## HTTP contract
 
-Endpoints below use the `/api` prefix. Send `Content-Type: application/json` for writes except the image upload. Errors are JSON with an `error` message. Successful dashboard mutations generally return `{"ok":true}`. Refresh the dashboard after a change.
+Endpoints below use the `/api` prefix. Send `Content-Type: application/json` for writes except photo uploads and studio previews, which accept raw image bytes. Errors are JSON with an `error` message. Successful dashboard mutations generally return `{"ok":true}`. Refresh the dashboard after a change.
 
 Include the current numeric `revision` on every shop or listing PUT and PATCH. Stock changes, edits and moderation increment this value. A stale write returns HTTP 409 so a maker cannot accidentally overwrite a recent sale and a reviewer cannot approve unseen edits.
 
@@ -42,17 +42,31 @@ Include the current numeric `revision` on every shop or listing PUT and PATCH. S
 | `POST /signup` | Send name, email, password (10–128 characters), storeName, description and city. Creates a seller and pending shop, then signs in. |
 | `POST /login`, `POST /logout` | Send email and password to sign in, or an empty JSON object to revoke the current session. An HTTP-only cookie lasts seven days. |
 | `GET /dashboard` | Sellers see their listings and their portion of paid orders. Admins also see all shops, moderation queues and payment states. |
-| `POST /images` | Signed-in users send a raw JPEG, PNG or WebP body, up to 8 MiB and 32 megapixels. Returns an `image` path. The API re-encodes the photo as WebP at up to 1600 pixels per side and strips metadata. |
-| `GET /images/:id` | Public image bytes. Treat all uploaded photos as public, including those awaiting moderation. |
+| `POST /photo-studio` | Signed-in users preview a working copy. Returns oriented WebP and URL-encoded JSON in `X-Photo-Metadata`. Use `?mode=mask` to request a subject mask as PNG. No preview is saved. |
+| `POST /images` | Signed-in users send their final photo. Returns an `image` path and server-computed `metadata`. The API stores the compressed WebP only. |
+| `GET /images/:id` | Public while the approved photo appears on a live listing in an approved shop. Otherwise restricted to the uploader, the owner and the relevant shop. A verified receipt can also retrieve the specific photo bought. |
 | `POST /listings` | Send kind, name, description, image, price and stock. Products also need category. Workshops need a future ISO timestamp with offset in startsAt, location and an HTTPS Google Maps link in mapsUrl. Admins supply storeId. |
 | `PUT /listings/:id` | Replace editable details. Seller changes require another review. Shop and listing type stay fixed. |
-| `PATCH /listings/:id` | Sellers can archive or resubmit. Owners can also approve and reject. Send status as archived, pending, approved or rejected. |
+| `PATCH /listings/:id` | Sellers can archive or resubmit. Owners can also approve and reject. Send status as archived, pending, approved or rejected. See the review fields below. |
+| `POST /listings/:id/comments` | Owner only. Send `revision` and `comment` (1–1,500 characters). This preserves both approval states and advances the revision. |
 | `PUT /stores/:id` | Send name, description and city. Seller edits trigger shop review. |
 | `PATCH /stores/:id` | Admins can set shop status to approved, suspended or pending. A suspended shop is hidden, including all its listings. |
 | `POST /checkout` | Guest checkout accepts a UUID idempotencyKey, items with id and quantity, and customer with name, phone, email, city and address. City and address may be empty strings for workshop-only baskets. |
 | `GET /orders/:id` | Guest receipt requires the checkout token as `Authorization: Bearer <token>`. Store it only for the receipt session and omit it from payment return URLs. |
 | `PATCH /orders/:id/items/:listingId` | A seller or owner can update fulfillment for an authorized paid line. Products can be processing, shipped or completed. Workshops skip shipped. |
 | `POST /paymob/callback?hmac=…` | Verified payment notifications only. Signed amount, EGP currency and provider order ID must match. |
+
+## Photo requirements and review
+
+Upload one still JPEG, PNG or WebP, at most 12 MiB and 50 megapixels. Both sides must be at least 800 pixels and the longer side at most twice the shorter. These limits apply to previews and final uploads. The server checks the decoded format, rotates the image to match its orientation, removes embedded metadata and preserves transparency. Final WebP files are at most 2,000 pixels per side and 1 MiB. The per-account limits are 90 studio requests and 50 final uploads per 15 minutes.
+
+The final check measures brightness, contrast and edge detail on a normalized preview of the compressed file. Transparent areas are measured against white. Blank, almost entirely black or almost entirely white images are blocked. Other lighting, low contrast or blur warnings call for a visual check. The measurements do not determine authenticity or verify that an item is handmade.
+
+- A new listing or replacement image always enters review, including uploads by admins. A seller editing only the text or price also returns the listing to review. Its unchanged approved photo keeps its review status. New image references must come from the submitting account's upload endpoint.
+- Before approving, inspect focus, framing, lighting, background and colour accuracy. For an unapproved photo, send `status: "approved"`, `photoApproved: true` and the observed `revision`. The API rejects stale reviews. An optional `comment` can accompany approval or rejection.
+- To require a replacement, send `status: "rejected"`, `photoRejected: true`, `revision` and a specific nonempty `comment`. For example, ask for a closer view of the stitching in indirect daylight. The seller needs to replace that photo to resubmit. Rejecting the listing alone leaves the photo decision unchanged.
+- Comments and decisions record the image path and listing revision the owner saw. The seller can read previous feedback after replacing a photo. The dashboard returns `photo.status`, `photo.metadata` and `photo.comments` newest first. The storefront and customer receipt omit these records. Signed receipt image links authorize only an ordered image and exclude the receipt token. Redact their query strings from access logs.
+- When upgrading an older database, back it up first. The original bundled demo photos remain accepted while unchanged. Older user uploads predate these checks and return to the seller for a fresh upload and review. Previous order snapshots are preserved.
 
 ## Inventory and settlement
 

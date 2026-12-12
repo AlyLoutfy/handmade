@@ -1,0 +1,236 @@
+.dash {
+  .dk-photo-queue .dk-tools {
+    padding: 0 0 20px;
+  }
+  .dk-photo-queue .dk-search,
+  .dk-photo-queue select {
+    background: var(--surface);
+  }
+  .dk-photo-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+    gap: 18px;
+  }
+  .dk-photo-list .dk-tile {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: auto 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+  .dk-tile:hover {
+    transform: translateY(-3px);
+    border-color: #c5c6bb;
+  }
+  .dk-tile > img {
+    width: 100%;
+    aspect-ratio: 1.25;
+  }
+  .dk-tile-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-wrap: anywhere;
+  }
+  .dk-tile-body .dk-pair {
+    margin-top: auto;
+    padding-top: 12px;
+  }
+  .dk-tile-notes,
+  .dk-object .dk-feedback-link {
+    color: #8b4b2c;
+    display: flex;
+    gap: 5px;
+    font-weight: 600;
+    align-items: center;
+    font-size: 12px;
+  }
+  .dk-object .dk-feedback-link {
+    margin-top: 5px;
+  }
+  .dk-status.dk-photo-badge {
+    text-transform: none;
+  }
+
+  .dk-photo-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .dk-dialog:has(.dk-photo-detail) .dk-dialog-heading {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 1;
+    padding-block: 12px;
+    margin-top: -12px;
+    margin-bottom: 13px;
+  }
+  .dk-proof {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+  }
+  .dk-proof-image {
+    position: relative;
+    margin-bottom: 6px;
+  }
+  .dk-proof-image span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: var(--surface);
+    color: var(--leaf);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .dk-proof-image:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dk-proof .dk-quality {
+    font-size: 13px;
+    display: grid;
+    gap: 6px;
+  }
+  .dk-quality strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dk-history {
+    padding: 16px;
+    background: var(--paper);
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .dk-history summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 570;
+    color: var(--leaf);
+    padding-top: 12px;
+  }
+  .dk-note {
+    display: grid;
+    grid-template-columns: 43px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .dk-note img {
+    width: 43px;
+    height: 51px;
+    border-radius: 6px;
+  }
+  .dk-history .dk-note small {
+    margin: 1px 0;
+    font-size: 12px;
+  }
+  .dk-history details .dk-note {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    margin-top: 12px;
+  }
+  .dk-note p {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    margin-top: 7px;
+  }
+  .dk-review-box {
+    border-block: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 100%;
+    gap: 18px;
+    padding-block: 20px;
+    font-size: 14px;
+  }
+  .dk-review-box button:disabled {
+    cursor: not-allowed;
+  }
+  .dk-review-box .dk-btn {
+    padding-inline: 15px;
+  }
+  .dk-review-box .dk-reject {
+    color: #87371e;
+    font-size: 13px;
+    justify-self: center;
+  }
+  .dk-comment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .dk-comment label {
+    font-weight: 620;
+  }
+  .dk-comment textarea {
+    padding: 11px 12px;
+    border: 1px solid #d4d4ca;
+    border-radius: 9px;
+    background: white;
+    width: 100%;
+    resize: vertical;
+    font-size: 16px;
+  }
+  .dk-comment .dk-link {
+    justify-self: start;
+  }
+  .dk-checklist {
+    background: var(--mist);
+    color: var(--leaf);
+    border-radius: 12px;
+    padding: 15px 18px;
+  }
+  .dk-checklist ul {
+    margin: 8px 0 12px;
+    padding-left: 18px;
+    font-size: 13px;
+  }
+  .dk-checklist li + li {
+    margin-top: 4px;
+  }
+  .dk-checklist label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .dk-checklist input {
+    accent-color: var(--leaf);
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
+}
+
+@media (min-width: 825px) {
+  .dash {
+    .dk-dialog:has(.dk-photo-detail) {
+      width: min(950px, 96vw);
+    }
+    .dk-photo-detail {
+      align-items: start;
+      gap: 32px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dk-proof .dk-hero {
+      height: min(52vh, 460px);
+    }
+    .dk-proof {
+      position: sticky;
+      top: 68px;
+    }
+  }
+}
+@media (max-height: 620px) {
+  .dash .dk-photo-detail .dk-proof {
+    position: static;
+  }
+}

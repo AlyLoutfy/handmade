@@ -77,8 +77,31 @@ export type Order = {
 }
 
 export type ManagedStore = Store & { status: StoreStatus; email: string; revision: number }
-export type ManagedProduct = Product & { status: ListingStatus; revision: number }
-export type ManagedWorkshop = Workshop & { status: ListingStatus; revision: number }
+export type PhotoMetadata = {
+  width: number
+  height: number
+  bytes: number
+  brightness: number
+  contrast: number
+  sharpness: number
+  warnings: string[]
+}
+export type PhotoComment = {
+  id: string
+  image: string
+  revision: number
+  createdAt: string
+  action: 'approved' | 'rejected' | 'comment'
+  message: string
+}
+export type PhotoReview = {
+  status: 'approved' | 'pending' | 'rejected'
+  metadata: PhotoMetadata | null
+  comments: PhotoComment[]
+}
+type Moderation = { status: ListingStatus; revision: number; photo: PhotoReview }
+export type ManagedProduct = Product & Moderation
+export type ManagedWorkshop = Workshop & Moderation
 export type Dashboard = {
   user: { id: string; name: string; email: string; role: 'seller' | 'admin'; storeId: string | null }
   stores: ManagedStore[]

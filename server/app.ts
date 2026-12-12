@@ -7,6 +7,7 @@ import { schema, type Database } from './database.ts'
 import { catalog, installListings, saveListing, storeFields } from './listings.ts'
 import { installOrders, readOrders, type Payments } from './orders.ts'
 import { check, currentUser, encodePassword, HttpError, matchesPassword, sessions } from './security.ts'
+import { installStudio } from './studio.ts'
 
 type Seed = Pick<Catalog, 'products' | 'workshops' | 'stores'>
 type Options = {
@@ -28,6 +29,25 @@ async function initialize({ db, seed, adminEmail, adminPassword }: Options) {
     // Serialize startup for multiple application processes on the same database.
     if (!seed) await query('SELECT pg_advisory_xact_lock(690137)')
     for (const statement of schema) await query(statement)
+    // Only exact fixture images are pre-reviewed. Previously uploaded files
+    // predate the image checks and must be replaced before publication.
+    if ((await query('SELECT id FROM listings WHERE photo_status IS NULL LIMIT 1')).length) {
+      if (seed) {
+        for (const item of [...seed.products, ...seed.workshops]) {
+          await query(
+            "UPDATE listings SET photo_status='approved' WHERE id=$1 AND image=$2 AND photo_status IS NULL",
+            [item.id, item.image],
+          )
+        }
+      }
+      await query(`INSERT INTO photo_comments(id,listing_id,image,revision,actor_id,action,message)
+        SELECT gen_random_uuid()::text,l.id,l.image,l.revision,(SELECT id FROM accounts WHERE role='admin' LIMIT 1),
+          'rejected','This photo predates the upload checks. Upload it again so we can check and review it.'
+        FROM listings l WHERE l.photo_status IS NULL`)
+      await query(`UPDATE listings SET photo_status='rejected', revision=revision+1,
+        status=CASE WHEN status='archived' THEN status ELSE 'rejected' END WHERE photo_status IS NULL`)
+    }
+    await query('ALTER TABLE listings ALTER COLUMN photo_status SET NOT NULL')
     if ((await query("SELECT id FROM accounts WHERE role='admin' LIMIT 1")).length) return
     if (!seed && (!email.safeParse(adminEmail).success || !password.min(14).safeParse(adminPassword).success)) {
       throw new Error('First start requires ADMIN_EMAIL and ADMIN_PASSWORD (14–128 characters).')
@@ -53,7 +73,7 @@ async function initialize({ db, seed, adminEmail, adminPassword }: Options) {
       )
     }
     for (const item of [...seed.products, ...seed.workshops]) {
-      await saveListing(query, item.id, item.storeId, item, 'approved')
+      await saveListing(query, item.id, item.storeId, item, 'approved', 'approved')
     }
   })
 }
@@ -90,7 +110,11 @@ export async function createApp(options: Options) {
       const sender = req.get('origin')
       const local = demo && sender && /^http:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(sender)
       check(!sender || sender === origin || local, 403, 'Invalid site origin.')
-      check(req.is('application/json') || req.path === '/images', 415, 'Send a JSON request.')
+      check(
+        req.is('application/json') || ['/images', '/photo-studio'].includes(req.path),
+        415,
+        'Send a JSON request.',
+      )
     }
     next()
   })
@@ -164,7 +188,8 @@ export async function createApp(options: Options) {
     const orders = await readOrders(db.query, { storeId: user.storeId })
     res.json({ user, ...listings, orders, ...flags })
   })
-  installListings(app, db, session.authenticate)
+  installListings(app, db, session)
+  installStudio(app, session.authenticate)
   installOrders(app, db, session.authenticate, payments, mode, origin)
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Unknown endpoint.' })
@@ -176,7 +201,7 @@ export async function createApp(options: Options) {
       const issue = err.issues[0]!
       res.status(400).json({ error: [issue.path.join('.'), issue.message].filter(Boolean).join(' — ') })
     } else if (err.type === 'entity.too.large') {
-      res.status(413).json({ error: 'Your upload is too large.' })
+      res.status(413).json({ error: 'Your upload is too large. Choose a photo up to 12 MiB.' })
     } else if (err.type === 'entity.parse.failed') {
       res.status(400).json({ error: 'Invalid JSON.' })
     } else {

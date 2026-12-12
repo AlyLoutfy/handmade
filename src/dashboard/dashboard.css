@@ -802,7 +802,12 @@
     font-size: 14px;
     font-weight: 570;
   }
-  .dk-form :is(input:not([type='file']), select, textarea) {
+  .dk-form
+    :is(
+      input:not([type='file'], [type='checkbox'], [type='radio'], [type='range'], [type='color']),
+      select,
+      textarea
+    ) {
     appearance: auto;
     display: block;
     width: 100%;
@@ -835,7 +840,9 @@
   .dk-pass {
     position: relative;
   }
-  .dk-form .dk-pass input:not([type='file']) {
+  .dk-form
+    .dk-pass
+    input:not([type='file'], [type='checkbox'], [type='radio'], [type='range'], [type='color']) {
     padding-right: 43px;
   }
   .dk-pass .dk-icon {
@@ -843,40 +850,6 @@
     right: 7px;
     top: 50%;
     transform: translateY(-50%);
-  }
-  .dk-form .dk-photo {
-    cursor: pointer;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    background: var(--paper);
-    border: 1px dashed #bcbeae;
-    border-radius: 12px;
-    min-height: 110px;
-    padding: 15px;
-    color: var(--leaf);
-  }
-  .dk-photo:focus-within {
-    outline: 2px solid var(--leaf);
-  }
-  .dk-photo input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    width: 100%;
-    height: 100%;
-    cursor: pointer;
-  }
-  .dk-photo img {
-    width: 76px;
-    height: 84px;
-    border-radius: 8px;
-  }
-  .dk-photo small {
-    font-weight: 420;
-    margin-top: 5px;
   }
 }
 
@@ -958,7 +931,12 @@ body:has(.dash dialog[open]) {
     .dk-login {
       padding: 30px 0 45px;
     }
-    .dk-form :is(input:not([type='file']), select, textarea),
+    .dk-form
+      :is(
+        input:not([type='file'], [type='checkbox'], [type='radio'], [type='range'], [type='color']),
+        select,
+        textarea
+      ),
     .dk-tools :is(input, select) {
       font-size: 16px;
     }
@@ -995,7 +973,7 @@ body:has(.dash dialog[open]) {
     }
     .dk-side nav {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: 1.05fr 1fr 1.24fr 0.86fr 0.86fr 0.96fr;
       padding: 0 5px 7px;
       gap: 1px;
     }
@@ -1003,7 +981,7 @@ body:has(.dash dialog[open]) {
       flex-direction: column;
       gap: 4px;
       padding: 7px 0;
-      font-size: clamp(10px, 2.9vw, 12px);
+      font-size: clamp(9.5px, 2.65vw, 12px);
     }
     .dk-today {
       font-size: 12px;

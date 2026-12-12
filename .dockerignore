@@ -18,3 +18,5 @@ coverage
 playwright-report
 test-results
 server/*.test.ts
+
+dist-pages
