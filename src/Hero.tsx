@@ -1,3 +1,9 @@
+import { Radio, Viewfinder } from './MediaHeroes'
+import { Arcade, Cabinet } from './ToyHeroes'
+import { Cosmos, Loom } from './ArtHeroes'
+import { Room, Village } from './SceneHeroes'
+import { Bureau } from './Bureau'
+import { Sculpt } from './Sculpt'
 import { Mosaic, Noir, Postcard } from './NewHeroes'
 import { Bloom, Tide } from './MoreHeroes'
 import { asset } from './site'
@@ -436,6 +442,27 @@ function Journal() {
 }
 export function Hero() {
   const { theme } = useMarket()
-  const Version = [Atelier, Souk, Objects, Oasis, Journal, Mosaic, Noir, Postcard, Bloom, Tide][theme - 1]
+  const Version = [
+    Atelier,
+    Souk,
+    Objects,
+    Oasis,
+    Journal,
+    Mosaic,
+    Noir,
+    Postcard,
+    Bloom,
+    Tide,
+    Room,
+    Radio,
+    Viewfinder,
+    Arcade,
+    Cabinet,
+    Cosmos,
+    Loom,
+    Village,
+    Bureau,
+    Sculpt,
+  ][theme - 1]
   return <Version />
 }

@@ -24,8 +24,8 @@ try {
   })
   await page.goto(base)
   await page.waitForSelector('.atelier')
-  assert.equal(await page.locator('.switcher .option').count(), 10)
-  for (let i = 1; i <= 10; i++) {
+  assert.equal(await page.locator('.switcher .option').count(), 20)
+  for (let i = 1; i <= 20; i++) {
     await page
       .locator('.switcher .option')
       .nth(i - 1)
@@ -35,16 +35,37 @@ try {
     await page.locator('.shoplink button').first().click()
     await page.waitForSelector('.t' + i + ' .shop-page h1')
     assert.equal(await page.locator('.piece').count(), 12)
+    assert.equal(
+      await page.locator('.category-filter button[aria-pressed=true]').evaluate((btn) => {
+        const style = getComputedStyle(btn)
+        return style.color !== style.backgroundColor
+      }),
+      true,
+      'Selected category is unreadable on ' + i,
+    )
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+      'Shop overflow on ' + i,
+    )
     await page.locator('.topbar .wordmark').click()
     await page.waitForSelector('.t' + i + ' .categories')
   }
   await page.setViewportSize({ width: 375, height: 800 })
   await page.reload()
-  await page.waitForSelector('.t10 .tide')
+  await page.waitForSelector('.t20 .sculpt')
   await page.locator('.switch-label').click()
   await page.waitForSelector('.picker[open]')
-  assert.equal(await page.locator('.preview-grid button').count(), 10)
+  assert.equal(await page.locator('.preview-grid button').count(), 20)
   await page.locator('.preview-grid img').evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())))
+  await page.locator('.picker-groups button').last().click()
+  assert.equal(await page.locator('.preview-grid button').count(), 10)
+  await page.locator('.preview-grid button').first().click()
+  await page.waitForSelector('.t11 .room')
+  await page.getByRole('button', { name: 'Switch to evening' }).click()
+  await page.waitForSelector('.room.after-hours')
+  await page.locator('.switch-label').click()
+  await page.locator('.picker-groups button').nth(1).click()
   await page.locator('.preview-grid button').nth(7).click()
   await page.waitForSelector('.t8 .postcard')
   await page.getByRole('button', { name: 'Next design' }).click()
@@ -64,9 +85,16 @@ try {
       .isVisible(),
   )
   assert.equal(await page.locator('a[href^="/seller"],a[href^="/admin"]').count(), 0)
+  await page.goto(new URL('?design=11&gallery=11-20', base).href)
+  await page.waitForSelector('.picker[open] .pick-design')
+  assert.equal(await page.locator('.preview-grid button').count(), 10)
+  await page.locator('.preview-grid button').last().click()
+  await page.waitForSelector('.t20 .sculpt')
+  await page.getByRole('button', { name: 'Next design' }).click()
+  await page.waitForSelector('.t1 .atelier')
   assert.deepEqual(errors, [])
   console.log(
-    'Verified all ten designs, shop views, picker thumbnails, deep links and sample-only bag at ' + base,
+    'Verified all twenty designs, shop views, picker thumbnails, deep links and sample-only bag at ' + base,
   )
 } finally {
   await browser.close()

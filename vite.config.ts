@@ -10,11 +10,11 @@ export default defineConfig({
       transformIndexHtml() {
         const tags = {
           'og:type': 'website',
-          'og:title': 'Kenzi · 10 storefront designs',
+          'og:title': 'Kenzi · 20 storefront designs',
           'og:description':
-            'Explore ten ways to shop handmade goods and workshops in Egypt. Pick a design and share your favorite.',
-          'og:image': 'https://alyloutfy.github.io/handmade/previews/kenzi.jpg',
-          'og:image:alt': 'All ten Kenzi homepage designs, from Atelier to Tide',
+            'Explore twenty ways to shop handmade goods and workshops in Egypt. Pick a design and share your favorite.',
+          'og:image': 'https://alyloutfy.github.io/handmade/previews/collection.jpg',
+          'og:image:alt': 'A selection of the new Kenzi designs, from Room to Sculpt',
           'og:image:width': '1200',
           'og:image:height': '630',
         }

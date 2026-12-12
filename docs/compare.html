@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Kenzi · Compare the ten storefronts</title>
+  <title>Kenzi · Compare the twenty storefronts</title>
   <style>
     *{box-sizing:border-box}
     body{background:#eeeae3;color:#29261f;margin:0;font:15px/1.5 system-ui,sans-serif}
@@ -28,12 +28,12 @@
 </head>
 <body>
 <header>
-  <div><h1>Kenzi · Ten storefronts</h1><p>Compare each homepage and shop. Select an image for a closer look. Open the interactive preview to try the animations and switch designs.</p></div>
+  <div><h1>Kenzi · Twenty storefronts</h1><p>Compare each homepage and shop. Select an image for a closer look. Open the interactive preview to try the animations and switch designs.</p></div>
   <nav><button aria-pressed="true" data-size="1440">Desktop</button><button aria-pressed="false" data-size="390">Phone</button></nav>
 </header>
 <main></main>
 <script>
- const designs = ['Atelier','Souk','Objects','Oasis','Journal','Mosaic','Noir','Postcard','Bloom','Tide']
+ const designs = ['Atelier','Souk','Objects','Oasis','Journal','Mosaic','Noir','Postcard','Bloom','Tide','Room','Radio','Viewfinder','Arcade','Cabinet','Cosmos','Loom','Village','Bureau','Sculpt']
  function show(size){
    document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)))
    document.body.classList.toggle('phone',size==='390')
@@ -48,7 +48,7 @@
        const file='designs/'+name+suffix+'-'+size+'.webp'
        const a=document.createElement('a')
        a.href=file
-       a.innerHTML='<img alt="'+title+(suffix?' shop':' home')+'" src="'+file+'">'
+       a.innerHTML='<img loading="lazy" alt="'+title+(suffix?' shop':' home')+'" src="'+file+'">'
        section.lastChild.append(a)
      }
      main.append(section)

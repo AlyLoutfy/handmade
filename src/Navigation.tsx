@@ -132,13 +132,28 @@ export function Switcher({ choose }: { choose: (t: Theme) => void }) {
   const { theme } = useMarket()
   const [mini, setMini] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [group, setGroup] = useState(0)
   const picker = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (url.searchParams.get('gallery') !== '11-20') return
+    url.searchParams.delete('gallery')
+    history.replaceState(history.state, '', url)
+    showPicker(2)
+  }, [])
   useEffect(() => {
     setCopied(false)
   }, [theme])
   function change(n: number) {
     picker.current?.close()
     choose(n as Theme)
+  }
+  function showPicker(filter = 0) {
+    setGroup(filter)
+    picker.current?.showModal()
+    requestAnimationFrame(() =>
+      picker.current?.querySelector('[aria-pressed="true"].pick-design')?.scrollIntoView({ block: 'nearest' }),
+    )
   }
   async function share() {
     const url = new URL(location.href)
@@ -156,8 +171,8 @@ export function Switcher({ choose }: { choose: (t: Theme) => void }) {
       <aside className={'switcher' + (mini ? ' mini' : '')} aria-label="Compare designs">
         <button
           className="switch-label"
-          aria-label={mini ? 'Show designs' : 'Browse all 10 designs'}
-          onClick={() => (mini ? setMini(false) : picker.current?.showModal())}
+          aria-label={mini ? 'Show designs' : `Browse all ${designs.length} designs`}
+          onClick={() => (mini ? setMini(false) : showPicker())}
         >
           <Layers size={16} />
           {mini ? (
@@ -166,7 +181,7 @@ export function Switcher({ choose }: { choose: (t: Theme) => void }) {
             <>
               <span className="desktop-count">Designs</span>
               <span className="mobile-count">
-                {theme}/10 · {designs[theme - 1]}
+                {theme}/{designs.length} · {designs[theme - 1]}
               </span>
             </>
           )}
@@ -189,14 +204,14 @@ export function Switcher({ choose }: { choose: (t: Theme) => void }) {
             <button
               className="switch-step"
               aria-label="Previous design"
-              onClick={() => change(theme === 1 ? 10 : theme - 1)}
+              onClick={() => change(theme === 1 ? designs.length : theme - 1)}
             >
               <ChevronLeft size={19} />
             </button>
             <button
               className="switch-step"
               aria-label="Next design"
-              onClick={() => change(theme === 10 ? 1 : theme + 1)}
+              onClick={() => change(theme === designs.length ? 1 : theme + 1)}
             >
               <ChevronRight size={19} />
             </button>
@@ -227,22 +242,43 @@ export function Switcher({ choose }: { choose: (t: Theme) => void }) {
           <div className="picker-title">
             <div>
               <h2>Choose a design</h2>
-              <p>Switch styles on this page, then copy the link to share it.</p>
+              <div className="picker-groups">
+                {['All designs', '01–10', '11–20'].map((label, i) => (
+                  <button
+                    key={label}
+                    aria-pressed={group === i}
+                    onClick={() => {
+                      setGroup(i)
+                      picker.current?.scrollTo({ top: 0 })
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
             <button aria-label="Close designs" onClick={() => picker.current?.close()}>
               <X />
             </button>
           </div>
           <div className="preview-grid">
-            {designs.map((name, i) => (
-              <button key={name} aria-pressed={theme === i + 1} onClick={() => change(i + 1)}>
-                <img loading="lazy" src={asset('previews/' + (i + 1) + '.webp')} alt="" />
-                <span>
-                  {String(i + 1).padStart(2, '0')} · {name}
-                  {theme === i + 1 && <Check size={17} />}
-                </span>
-              </button>
-            ))}
+            {designs.map(
+              (name, i) =>
+                (!group || group === Math.floor(i / 10) + 1) && (
+                  <button
+                    className="pick-design"
+                    key={name}
+                    aria-pressed={theme === i + 1}
+                    onClick={() => change(i + 1)}
+                  >
+                    <img loading="lazy" src={asset('previews/' + (i + 1) + '.webp')} alt="" />
+                    <span>
+                      {String(i + 1).padStart(2, '0')} · {name}
+                      {theme === i + 1 && <Check size={17} />}
+                    </span>
+                  </button>
+                ),
+            )}
           </div>
         </div>
       </dialog>

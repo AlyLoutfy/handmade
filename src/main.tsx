@@ -10,7 +10,7 @@ import '@fontsource-variable/fraunces/wght-italic.css'
 import '@fontsource-variable/bricolage-grotesque'
 import '@fontsource/caveat/latin-600.css'
 import './base.css'
-import { Market, Flower, type Panel, type Theme } from './market'
+import { Market, Flower, designs, type Panel, type Theme } from './market'
 import { Header, Footer, Switcher } from './Navigation'
 import { Home, Shop, Workshops, Makers, Details, Empty } from './Pages'
 import { Drawer } from './Drawer'
@@ -20,7 +20,7 @@ const Dashboard = import.meta.env.MODE === 'pages' ? () => null : lazy(() => imp
 const params = () => new URLSearchParams(location.search)
 const readTheme = () =>
   Math.min(
-    10,
+    designs.length,
     Math.max(1, parseInt(params().get('design') || localStorage.getItem('kenzi-design') || '1') || 1),
   ) as Theme
 

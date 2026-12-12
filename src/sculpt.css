@@ -1,0 +1,408 @@
+.t20 {
+  --ink: #20231e;
+  --paper: #fff7eb;
+  --accent: #2542b1;
+  --radius: 22px;
+  --weight: 370;
+  --gutter: 4.1vw;
+}
+.t20 .topbar {
+  background: #ffceb1;
+}
+.t20 .topbar .wrap {
+  border-bottom: 1px solid #20231e47;
+}
+.t20 .wordmark {
+  font-weight: 510;
+}
+.t20 .wordmark .flower {
+  fill: var(--accent);
+}
+.t20:has(.shop-page) .topbar {
+  background: var(--paper);
+}
+.sculpt {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 50% 76% at 50% 54%, #ffe8cf, transparent),
+    linear-gradient(#ffceb1 4%, #ffbc98 78%, #f8b18a);
+  padding: 0 0 3vw;
+}
+.sculpt-stage {
+  width: 100%;
+  aspect-ratio: 2.48;
+  position: relative;
+  margin: auto;
+  max-width: 2100px;
+  --unit: min(1vw, 21px);
+}
+.sculpt h1 {
+  position: absolute;
+  inset: 27% 4% auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(var(--unit) * 12.5);
+  line-height: 1;
+  letter-spacing: -0.085em;
+  font-weight: 350;
+}
+.sculpt h1 em {
+  font-weight: 320;
+  font-size: 0.93em;
+  letter-spacing: -0.102em;
+}
+.sculpt h1 span,
+.sculpt h1 em {
+  animation: rise 0.86s both;
+}
+.sculpt h1 em {
+  animation-delay: 0.12s;
+}
+.sculpt-left {
+  position: absolute;
+  top: 20%;
+  bottom: 6%;
+  left: 5%;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  animation: fade 1.2s;
+}
+.sculpt-left .eyebrow {
+  font: 600 clamp(11px, calc(1 * var(--unit)), 20px) var(--base);
+  letter-spacing: 0.17em;
+  margin-bottom: auto;
+}
+.sculpt-left p {
+  font-size: clamp(14px, calc(1.3 * var(--unit)), 25px);
+  line-height: 1.36;
+  letter-spacing: -0.025em;
+  margin-bottom: 1.5vw;
+}
+.sculpt-left .primary {
+  font-size: clamp(14px, calc(var(--unit) * 1.12), 21px);
+  padding: 1em 1.55em;
+}
+.sculpt-turn {
+  position: absolute;
+  width: 38%;
+  left: 30.3%;
+  top: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: liftClay 1.05s cubic-bezier(0.18, 0.68, 0.23, 1) both;
+}
+.sculpt-turn:before {
+  content: '';
+  position: absolute;
+  left: 28%;
+  bottom: 3.6%;
+  width: 73%;
+  height: 11%;
+  background: radial-gradient(ellipse at 39% 45%, #5d2a17b8, transparent 60%);
+  transform: skew(-23deg);
+  filter: blur(6px);
+  z-index: -1;
+}
+.sculpt-turn:after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 87% 34% 4%;
+  background: radial-gradient(ellipse, #52200ab8, transparent 72%);
+}
+@keyframes liftClay {
+  from {
+    opacity: 0;
+    transform: translateY(25px) scale(0.94);
+  }
+}
+.sculpt canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+  outline-offset: -25px;
+}
+.sculpt canvas:active {
+  cursor: grabbing;
+}
+.sculpt-turn span {
+  font-size: clamp(12px, 0.91vw, 20px);
+  font-weight: 500;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: -1.1vw;
+}
+.sculpt-turn span svg {
+  animation: turnHint 2.2s ease infinite;
+}
+@keyframes turnHint {
+  0%,
+  100% {
+    translate: -12%;
+  }
+  50% {
+    translate: 7%;
+  }
+}
+.sculpt .sculpt-class {
+  position: absolute;
+  bottom: 7%;
+  right: 5%;
+  text-align: right;
+  display: flex;
+  gap: 1.1vw;
+  align-items: center;
+}
+.sculpt-class img {
+  width: clamp(50px, 5.6vw, 120px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.sculpt-class span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 580;
+  font-size: clamp(14px, 1.17vw, 24px);
+  border-bottom: 1px solid;
+  padding-bottom: 4px;
+}
+.sculpt-class svg {
+  transition: transform 0.25s;
+}
+.sculpt-class:hover svg {
+  transform: translate(2px, -3px);
+}
+.sculpt-toolbar,
+.sculpt-toolbar > div,
+.sculpt-save {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sculpt .sculpt-toolbar {
+  width: fit-content;
+  margin: 1.5vw auto 0;
+  background: #fff7ebbd;
+  box-shadow:
+    inset 0 1px 0 #fffb,
+    0 4px 14px #8032090d;
+  border-radius: 90px;
+  backdrop-filter: blur(14px);
+  padding: 13px 25px;
+  gap: 22px;
+}
+.sculpt-toolbar > div {
+  border-right: 1px solid #0003;
+  padding-right: 22px;
+}
+.sculpt-toolbar b {
+  font-size: 14px;
+  font-weight: 580;
+}
+.sculpt-toolbar button {
+  transition: scale 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sculpt-toolbar button:hover {
+  scale: 1.1;
+}
+.sculpt-colors button,
+.sculpt-shapes button {
+  height: 34px;
+  width: 34px;
+  border-radius: 50%;
+  color: white;
+}
+.sculpt-shapes button {
+  color: var(--ink);
+}
+.sculpt-shapes button svg {
+  width: 21px;
+}
+.sculpt-shapes button[aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+.sculpt-colors button[aria-pressed='true'] {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+.t20 .category-list button span {
+  border-radius: 50%;
+  background: #ffd5b6;
+}
+.t20 .category-list img {
+  aspect-ratio: 1;
+  mix-blend-mode: multiply;
+}
+.t20 .shop-heading {
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  padding-top: 5vw;
+}
+.t20 .shop-heading h1 {
+  font-style: italic;
+  font-size: clamp(46px, 6.8vw, 136px);
+  letter-spacing: -0.075em;
+}
+.t20 .category-filter {
+  justify-content: center;
+}
+.t20 .category-filter button[aria-pressed='true'] {
+  background: var(--accent);
+}
+.t20 .shop-page .piece:nth-child(3n + 1) .piece-photo {
+  border-radius: 50% 50% 20px 20px;
+}
+.t20 .shop-page .piece:nth-child(3n) .piece-photo {
+  border-radius: 200px;
+}
+.t20 .piece-info strong {
+  font: 440 clamp(17px, 1.4vw, 28px) var(--display);
+}
+@media (min-width: 901px) {
+  .t20 .shop-heading button {
+    position: absolute;
+    right: 0;
+    bottom: 3.5vw;
+  }
+  .t20 .shop-page .pieces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3.2vw;
+  }
+  .t20 .shop-page .piece-photo img {
+    aspect-ratio: 0.98;
+  }
+}
+@media (max-width: 985px) {
+  .sculpt-left {
+    bottom: 0;
+  }
+  .sculpt-left p {
+    font-size: 13px;
+  }
+  .sculpt-left .primary {
+    min-height: 39px;
+    padding: 8px 15px;
+  }
+  .sculpt .sculpt-class {
+    bottom: 2%;
+  }
+  .sculpt-toolbar {
+    scale: 0.9;
+  }
+  .sculpt .sculpt-toolbar {
+    margin-top: 3vw;
+  }
+}
+@media (max-width: 750px) {
+  .t20 .topbar > .wrap {
+    height: 65px;
+  }
+  .sculpt {
+    padding-bottom: 100px;
+  }
+  .sculpt-stage {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: static;
+  }
+  .sculpt h1 {
+    position: static;
+    justify-content: center;
+    gap: 0.15em;
+    font-size: 15.8vw;
+    padding: 7vw 0 2vw;
+  }
+  .sculpt h1 em {
+    font-size: 1em;
+  }
+  .sculpt .sculpt-turn {
+    position: relative;
+    inset: auto;
+    width: min(78vw, 385px);
+  }
+  .sculpt-left {
+    display: contents;
+  }
+  .sculpt-left .primary,
+  .sculpt .sculpt-class {
+    position: absolute;
+    bottom: 35px;
+    left: var(--gutter);
+    width: fit-content;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .sculpt .sculpt-class {
+    left: auto;
+    right: var(--gutter);
+    bottom: 43px;
+  }
+  .sculpt-class span {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .sculpt-left .eyebrow,
+  .sculpt-left p,
+  .sculpt-class img,
+  .sculpt-toolbar b {
+    display: none;
+  }
+  .sculpt .sculpt-toolbar {
+    margin-top: 22px;
+    scale: none;
+    gap: 11px;
+    padding: 10px 13px;
+  }
+  .sculpt-toolbar > div {
+    padding-right: 10px;
+    gap: 7px;
+  }
+  .sculpt-colors button,
+  .sculpt-shapes button,
+  .sculpt-save {
+    width: clamp(26px, 7.3vw, 36px);
+    height: clamp(26px, 7.3vw, 36px);
+  }
+  .sculpt-shapes button svg {
+    width: 17px;
+  }
+  .t20 .shop-heading {
+    flex-direction: column;
+    align-items: center;
+  }
+  .t20 .shop-heading .textlink {
+    align-self: center;
+  }
+}
+@media (max-width: 352px) {
+  .sculpt-toolbar > div {
+    gap: 5px;
+    padding-right: 7px;
+  }
+  .sculpt .sculpt-toolbar {
+    padding: 10px;
+    gap: 7px;
+  }
+  .sculpt-left .primary {
+    font-size: 12px;
+    padding: 7px 10px;
+  }
+  .sculpt-class span {
+    font-size: 12px;
+  }
+}

@@ -157,6 +157,16 @@ function Categories() {
             'On the market',
             'Find your craft',
             'Explore by category',
+            'Collect by craft',
+            'Pick a genre',
+            'The contact sheet',
+            'Pick a category',
+            'By craft',
+            'Explore by orbit',
+            'Threads of craft',
+            'Around the island',
+            'Browse folders',
+            'The material library',
           ][theme - 1]
         }
         more="View all"
@@ -233,6 +243,16 @@ const names = [
   'The bazaar',
   'The gift garden',
   'The coastal edit',
+  'Room by room',
+  'Heavy rotation',
+  'All frames',
+  'Lucky finds',
+  'The collection',
+  'The constellation',
+  'The tapestry',
+  'Market square',
+  'All files',
+  'Forms & objects',
 ]
 export function Shop() {
   const { categories, data, go, theme, path, open } = useMarket()
@@ -283,7 +303,7 @@ export function Shop() {
           </button>
           {categories.map((p) => (
             <button key={p.id} aria-pressed={cat === p.category} onClick={() => go(shopPath(p.category))}>
-              {(theme === 2 || theme === 4 || theme === 10) && <img src={p.image} alt="" />}
+              {(theme === 2 || theme === 4 || theme === 10 || theme === 18) && <img src={p.image} alt="" />}
               {p.category}
             </button>
           ))}

@@ -4,7 +4,7 @@ A working marketplace for handmade goods and in-person workshops in Egypt. Kenzi
 
 ## Pick a design
 
-[**Try all ten interactive designs on GitHub Pages**](https://alyloutfy.github.io/handmade/). Use the numbers at the bottom or tap the design name on a phone to browse thumbnails. Switch while shopping to keep the current category, saved items and bag. Use the link icon to share that design and page. You can also open the [desktop and phone comparison](docs/compare.html) locally.
+[**Try all twenty interactive designs on GitHub Pages**](https://alyloutfy.github.io/handmade/). [Jump to designs 11–20](https://alyloutfy.github.io/handmade/?design=11&gallery=11-20). Use the numbers at the bottom or tap the design name on a phone to browse thumbnails. Switch while shopping to keep the current category, saved items and bag. Use the link icon to share that design and page. You can also open the [desktop and phone comparison](docs/compare.html) locally.
 
 The public preview runs on sample data. It has no account access, private dashboards or live checkout. The full app runs locally or on a Node server. The design picker appears only in the preview and local demo.
 
@@ -20,8 +20,20 @@ The public preview runs on sample data. It has no account access, private dashbo
 | 8 · Postcard | [Home](https://alyloutfy.github.io/handmade/?design=8) · [Shop](https://alyloutfy.github.io/handmade/?design=8#/shop) | [Home](docs/designs/postcard-390.webp) · [Shop](docs/designs/postcard-shop-390.webp) | Layered travel postcards, postage stamps and terracotta tones. |
 | 9 · Bloom | [Home](https://alyloutfy.github.io/handmade/?design=9) · [Shop](https://alyloutfy.github.io/handmade/?design=9#/shop) | [Home](docs/designs/bloom-390.webp) · [Shop](docs/designs/bloom-shop-390.webp) | Blush pink florals frame an interactive gallery of oval portraits. |
 | 10 · Tide | [Home](https://alyloutfy.github.io/handmade/?design=10) · [Shop](https://alyloutfy.github.io/handmade/?design=10#/shop) | [Home](docs/designs/tide-390.webp) · [Shop](docs/designs/tide-shop-390.webp) | An expanding product gallery with coastal blues and wave shapes. |
+| 11 · Room | [Home](https://alyloutfy.github.io/handmade/?design=11) · [Shop](https://alyloutfy.github.io/handmade/?design=11#/shop) | [Home](docs/designs/room-390.webp) · [Shop](docs/designs/room-shop-390.webp) | Switch between day and night and tap a piece in the room for its listing. |
+| 12 · Radio | [Home](https://alyloutfy.github.io/handmade/?design=12) · [Shop](https://alyloutfy.github.io/handmade/?design=12#/shop) | [Home](docs/designs/radio-390.webp) · [Shop](docs/designs/radio-shop-390.webp) | Spin the vinyl record, change sleeves and shop each track. Playback is visual only. |
+| 13 · Viewfinder | [Home](https://alyloutfy.github.io/handmade/?design=13) · [Shop](https://alyloutfy.github.io/handmade/?design=13#/shop) | [Home](docs/designs/viewfinder-390.webp) · [Shop](docs/designs/viewfinder-shop-390.webp) | Advance or swipe through a filmstrip of craftsmen at work. Each frame opens a craft category. |
+| 14 · Arcade | [Home](https://alyloutfy.github.io/handmade/?design=14) · [Shop](https://alyloutfy.github.io/handmade/?design=14#/shop) | [Home](docs/designs/arcade-390.webp) · [Shop](docs/designs/arcade-shop-390.webp) | Use the claw machine to draw a surprise product and open its listing. |
+| 15 · Cabinet | [Home](https://alyloutfy.github.io/handmade/?design=15) · [Shop](https://alyloutfy.github.io/handmade/?design=15#/shop) | [Home](docs/designs/cabinet-390.webp) · [Shop](docs/designs/cabinet-shop-390.webp) | Open drawers in an apothecary cabinet to find pieces from the collection. |
+| 16 · Cosmos | [Home](https://alyloutfy.github.io/handmade/?design=16) · [Shop](https://alyloutfy.github.io/handmade/?design=16#/shop) | [Home](docs/designs/cosmos-390.webp) · [Shop](docs/designs/cosmos-shop-390.webp) | Shift the stars to discover products in an interactive constellation. |
+| 17 · Loom | [Home](https://alyloutfy.github.io/handmade/?design=17) · [Shop](https://alyloutfy.github.io/handmade/?design=17#/shop) | [Home](docs/designs/loom-390.webp) · [Shop](docs/designs/loom-shop-390.webp) | Remix a woven patchwork of kilim motifs and handmade pieces. |
+| 18 · Village | [Home](https://alyloutfy.github.io/handmade/?design=18) · [Shop](https://alyloutfy.github.io/handmade/?design=18#/shop) | [Home](docs/designs/village-390.webp) · [Shop](docs/designs/village-shop-390.webp) | Select a pin on a fictional island to visit a maker’s shop. |
+| 19 · Bureau | [Home](https://alyloutfy.github.io/handmade/?design=19) · [Shop](https://alyloutfy.github.io/handmade/?design=19#/shop) | [Home](docs/designs/bureau-390.webp) · [Shop](docs/designs/bureau-shop-390.webp) | Drag the windows, change the wallpaper and flip through products on a retro desktop. |
+| 20 · Sculpt | [Home](https://alyloutfy.github.io/handmade/?design=20) · [Shop](https://alyloutfy.github.io/handmade/?design=20#/shop) | [Home](docs/designs/sculpt-390.webp) · [Shop](docs/designs/sculpt-shop-390.webp) | Turn a virtual pot, try three forms and four glazes, save a PNG or visit a pottery class. |
 
-[![All ten storefronts](public/previews/kenzi.jpg)](https://alyloutfy.github.io/handmade/)
+[![Designs 1 to 10](public/previews/kenzi.jpg)](https://alyloutfy.github.io/handmade/)
+
+[![Designs 11 to 20](public/previews/collection.jpg)](https://alyloutfy.github.io/handmade/?design=11&gallery=11-20)
 
 ## Run locally
 
