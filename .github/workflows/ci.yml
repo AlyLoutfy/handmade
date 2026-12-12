@@ -27,6 +27,13 @@ jobs:
       - run: npx playwright test
         env:
           PW_CHANNEL: chrome
+  container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - name: Build and boot the production image on a disposable PostgreSQL database
         run: |
           docker build -t kenzi-test .
@@ -34,13 +41,20 @@ jobs:
           docker run --name database --network kenzi-test --detach \
             -e POSTGRES_PASSWORD=ci-only -e POSTGRES_DB=kenzi postgres:17
           for i in {1..30}; do
-            if docker exec database pg_isready -U postgres -d kenzi; then break; fi
+            if docker exec database pg_isready -h 127.0.0.1 -U postgres -d kenzi; then break; fi
             sleep 1
           done
+          docker exec database pg_isready -h 127.0.0.1 -U postgres -d kenzi
           docker run --name shop --network kenzi-test --detach -p 127.0.0.1:3001:3001 \
             -e DATABASE_URL=postgres://postgres:ci-only@database:5432/kenzi \
             -e APP_URL=https://market.example -e ADMIN_EMAIL=owner@example.test \
             -e ADMIN_PASSWORD="$(openssl rand -hex 20)" kenzi-test
-          curl -fsS --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:3001/api/health || { docker logs shop; exit 1; }
+          # Docker can bind the published port before Node finishes initializing the database.
+          for i in {1..30}; do
+            if curl -fs --max-time 3 http://127.0.0.1:3001/api/health; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' shop)" != true ]; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3001/api/health | jq -e '.ok==true' || { docker logs shop; exit 1; }
           curl -fsS http://127.0.0.1:3001/api/catalog | jq -e '.mode=="disabled" and .demo==false and (.products|length)==0'
           curl -fsS http://127.0.0.1:3001/shop | grep -q 'Kenzi'
