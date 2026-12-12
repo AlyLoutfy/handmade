@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kenzi · Compare the five storefronts</title>
+  <style>
+    *{box-sizing:border-box}
+    body{background:#eeeae3;color:#29261f;margin:0;font:15px/1.5 system-ui,sans-serif}
+    header,main{max-width:1660px;margin:auto;padding:28px 4vw}
+    header{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+    h1,h2,p{margin:0} h1{font:normal 40px/1.2 Georgia,serif;letter-spacing:-.05em}
+    h2{font:normal 28px Georgia,serif;letter-spacing:-.04em}
+    h2 small{margin-right:9px;font:500 13px system-ui;vertical-align:middle;color:#98502e}
+    nav{background:#ded9ce;display:flex;padding:5px;border-radius:40px}
+    button{padding:9px 22px;border-radius:40px;cursor:pointer;font:500 14px system-ui;border:0;background:none;color:inherit}
+    [aria-pressed=true]{background:#27241e;color:white}
+    main{padding-top:0}section{border-top:1px solid #27241e33;padding:20px 0 40px}
+    .title{display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;gap:14px;flex-wrap:wrap}
+    .title a{font-weight:550;margin-left:15px;font-size:14px;color:inherit;text-underline-offset:4px}
+    .pair{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw}
+    img{display:block;width:100%;height:auto;box-shadow:0 5px 15px #140f0a14}
+    .phone .pair{max-width:820px;margin:auto}
+    .phone img{border-radius:20px}
+    p{max-width:46em;color:#59544b;font-size:14px;margin-top:7px}
+    @media(max-width:780px){.pair{grid-template-columns:1fr;gap:16px}.phone img{max-width:390px;margin:auto}h1{font-size:33px}.title a{margin:0 15px 0 0}}
+  </style>
+</head>
+<body>
+<header>
+  <div><h1>Kenzi · Five storefronts</h1><p>Compare each homepage and shop. Select an image for a closer look. The interactive links use the local preview at port 5173.</p></div>
+  <nav><button aria-pressed="true" data-size="1440">Desktop</button><button aria-pressed="false" data-size="390">Phone</button></nav>
+</header>
+<main></main>
+<script>
+ const designs = ['Atelier','Souk','Objects','Oasis','Journal']
+ function show(size){
+   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===size)))
+   document.body.classList.toggle('phone',size==='390')
+   const main=document.querySelector('main')
+   main.replaceChildren()
+   designs.forEach((title,index)=>{
+     const n=index+1
+     const name=title.toLowerCase()
+     const section=document.createElement('section')
+     section.innerHTML='<div class="title"><h2><small>0'+n+'</small>'+title+'</h2><div><a href="http://127.0.0.1:5173/?design='+n+'">Try home ↗</a><a href="http://127.0.0.1:5173/shop?design='+n+'">Try shop ↗</a></div></div><div class="pair"></div>'
+     for(const suffix of ['','-shop']){
+       const file='designs/'+name+suffix+'-'+size+'.webp'
+       const a=document.createElement('a')
+       a.href=file
+       a.innerHTML='<img alt="'+title+(suffix?' shop':' home')+'" src="'+file+'">'
+       section.lastChild.append(a)
+     }
+     main.append(section)
+   })
+ }
+ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.size))
+ show('1440')
+</script>
+</body>
+</html>

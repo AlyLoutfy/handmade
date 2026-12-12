@@ -1,0 +1,1118 @@
+.dash {
+  --paper: #f7f6f0;
+  --ink: #21251c;
+  --leaf: #3d4b30;
+  --dim: #676b5f;
+  --line: #e3e2d9;
+  --mist: #eeefe7;
+  --surface: #fffefa;
+  --dk-display: 'DM Serif Display', Georgia, serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100dvh;
+  font:
+    400 15px/1.5 'DM Sans Variable',
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-align: left;
+
+  &,
+  *,
+  *::after,
+  *::before {
+    box-sizing: border-box;
+  }
+  h1,
+  h2,
+  h3,
+  p,
+  dl,
+  dd,
+  fieldset {
+    margin: 0;
+    padding: 0;
+  }
+  fieldset {
+    border: 0;
+    min-width: 0;
+  }
+  h1,
+  h2,
+  h3 {
+    font: 400 1.6rem/1.14 var(--dk-display);
+    letter-spacing: -0.026em;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(33px, 3.7vw, 49px);
+    letter-spacing: -0.04em;
+  }
+  h3 {
+    font-size: 29px;
+  }
+  strong {
+    font-weight: 620;
+  }
+  small {
+    display: block;
+    font-size: 13px;
+    color: var(--dim);
+  }
+  img {
+    display: block;
+    object-fit: cover;
+  }
+  a {
+    color: var(--leaf);
+    text-underline-offset: 3px;
+  }
+  svg {
+    flex: none;
+    stroke-width: 1.7;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    color: inherit;
+    font: inherit;
+    background: none;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    letter-spacing: normal;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: inherit;
+    gap: 8px;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      color 0.2s,
+      transform 0.2s;
+  }
+  button:disabled {
+    cursor: wait;
+    opacity: 0.55;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+  :focus-visible {
+    outline: 2px solid #927050;
+    outline-offset: 3px;
+  }
+
+  .dk-center {
+    min-height: 100dvh;
+    padding: 24px;
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+  }
+  .dk-btn {
+    border-radius: 30px;
+    padding: 11px 19px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 620;
+    background: var(--leaf);
+    color: white;
+    white-space: nowrap;
+  }
+  .dk-btn:hover {
+    background: #24301d;
+  }
+  .dk-outline {
+    background: var(--surface);
+    color: var(--leaf);
+    border: 1px solid #cccdc1;
+  }
+  .dk-outline:hover,
+  .dk-icon:hover {
+    background: var(--mist);
+  }
+  .dk-danger {
+    color: #862d1a;
+    background: #faebe5;
+  }
+  .dk-danger:hover {
+    background: #f4dcd2;
+  }
+  .dk-link {
+    color: var(--leaf);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .dk-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .dk-icon {
+    border-radius: 50%;
+    height: 36px;
+    width: 36px;
+    flex: none;
+  }
+  .dk-label {
+    font-weight: 650;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+  }
+  .dk-brand {
+    color: var(--ink);
+    font: 400 43px/1 var(--dk-display);
+    letter-spacing: -0.06em;
+  }
+  .dk-muted {
+    color: var(--dim);
+  }
+  .dk-spin {
+    animation: dk-spin 0.9s linear infinite;
+  }
+  .dk-pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dk-hint,
+  .dk-error,
+  .dk-notice {
+    background: #f3ebd8;
+    color: #69522b;
+    font-size: 14px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .dk-error {
+    background: #fae7df;
+    color: #802d1c;
+  }
+  .dk-mobile {
+    display: none;
+  }
+  .dk-toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    z-index: 2;
+    transform: translateX(-50%);
+    background: var(--leaf);
+    color: white;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 13px 20px;
+    border-radius: 14px;
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* Sign in and registration */
+  .dk-access {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(510px, 1fr);
+    background: var(--surface);
+  }
+  .dk-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    isolation: isolate;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    color: white;
+    padding: clamp(32px, 5vw, 92px);
+    background: #614632 url('/images/class1.webp') center/cover;
+  }
+  .dk-cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #1b150f55, transparent 35%, #17100ac7);
+    z-index: -1;
+  }
+  .dk-cover .dk-brand {
+    color: white;
+    font-size: clamp(45px, 5vw, 72px);
+  }
+  .dk-cover-copy h2 {
+    font-size: clamp(46px, 4.7vw, 82px);
+    line-height: 1;
+    margin-top: 20px;
+    letter-spacing: -0.04em;
+    max-width: 13ch;
+  }
+  .dk-entry {
+    padding: 42px clamp(32px, 5vw, 88px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 36px;
+  }
+  .dk-login {
+    width: 100%;
+    max-width: 414px;
+    margin: auto;
+  }
+  .dk-login .dk-label {
+    color: var(--leaf);
+  }
+  .dk-login h1 {
+    margin: 12px 0;
+  }
+  .dk-login form {
+    margin-top: 28px;
+  }
+  .dk-switch {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 22px;
+    color: var(--dim);
+  }
+  .dk-demo {
+    border-top: 1px solid var(--line);
+    margin-top: 25px;
+    padding-top: 23px;
+  }
+  .dk-demo .dk-btn {
+    width: 100%;
+  }
+
+  /* Workspace navigation */
+  .dk-shell {
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: 234px minmax(0, 1fr);
+  }
+  .dk-side {
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 36px 20px;
+    height: 100dvh;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+  .dk-brand-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding-left: 12px;
+  }
+  .dk-brand-row .dk-label {
+    color: var(--dim);
+  }
+  .dk-side nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dk-side nav button {
+    color: var(--dim);
+    font-size: 15px;
+    font-weight: 550;
+    border-radius: 11px;
+    padding: 13px 14px;
+    justify-content: flex-start;
+    gap: 14px;
+    white-space: nowrap;
+  }
+  .dk-side nav button:hover {
+    background: var(--paper);
+  }
+  .dk-side nav button[aria-current] {
+    background: var(--mist);
+    color: var(--leaf);
+    font-weight: 675;
+  }
+  .dk-bottom {
+    margin-top: auto;
+  }
+  .dk-bottom .dk-link {
+    padding-left: 12px;
+  }
+  .dk-profile {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding-top: 20px;
+    margin-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .dk-avatar {
+    border-radius: 50%;
+    background: #eddac8;
+    color: #643820;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    font: 21px var(--dk-display);
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+  .dk-main {
+    padding: 35px clamp(26px, 5vw, 80px) 70px;
+    width: 100%;
+    max-width: 1520px;
+    margin-inline: auto;
+    min-width: 0;
+  }
+  .dk-main > :is(.dk-hint, .dk-error) {
+    margin-bottom: 20px;
+  }
+  .dk-today,
+  .dk-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .dk-today {
+    color: var(--dim);
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  .dk-today div {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .dk-demo-tag {
+    background: #eee5d6;
+    color: #754b2d;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .dk-heading {
+    margin-bottom: 30px;
+  }
+  .dk-heading h1 {
+    overflow-wrap: anywhere;
+  }
+  .dk-page {
+    animation: dk-in 0.34s ease-out both;
+  }
+
+  /* Overview */
+  .dk-stats,
+  .dk-columns,
+  .dk-classes {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dk-stats {
+    margin-bottom: 22px;
+  }
+  .dk-stats button {
+    overflow-wrap: anywhere;
+    background: var(--mist);
+    border-radius: 18px;
+    padding: clamp(17px, 2vw, 28px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    color: var(--leaf);
+  }
+  .dk-stats button:first-child {
+    background: var(--leaf);
+    color: white;
+  }
+  .dk-stats button:last-child {
+    background: #f2e7d8;
+    color: #74502d;
+  }
+  .dk-stats button:hover,
+  .dk-classes button:hover {
+    transform: translateY(-3px);
+  }
+  .dk-stats span {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 530;
+  }
+  .dk-stats strong {
+    font-size: clamp(26px, 2.7vw, 40px);
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+    font-weight: 530;
+    max-width: 100%;
+  }
+  .dk-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dk-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .dk-card {
+    padding: clamp(18px, 2vw, 28px);
+  }
+  .dk-card > h2,
+  .dk-card > .dk-pair,
+  .dk-schedule > .dk-pair {
+    margin-bottom: 14px;
+  }
+  .dk-queue,
+  .dk-featured {
+    width: 100%;
+    border-bottom: 1px solid var(--line);
+    justify-content: space-between;
+    min-height: 56px;
+    gap: 14px;
+    padding: 10px 0;
+  }
+  .dk-card button:last-child {
+    border: none;
+  }
+  .dk-queue:hover,
+  .dk-featured:hover {
+    color: #8b5726;
+  }
+  .dk-queue span {
+    flex: 1;
+    font-size: 14px;
+  }
+  .dk-queue svg {
+    color: var(--dim);
+  }
+  .dk-queue b {
+    color: var(--dim);
+    font-size: 13px;
+    min-width: 26px;
+    padding: 3px 7px;
+    border-radius: 16px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .dk-queue .dk-active-count {
+    background: #f2e2cb;
+    color: #77471d;
+    font-weight: 650;
+  }
+  .dk-featured > small {
+    white-space: nowrap;
+  }
+  .dk-object {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .dk-object > img {
+    width: 47px;
+    height: 51px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--mist);
+  }
+  .dk-object strong {
+    font-size: 14px;
+  }
+  .dk-object small {
+    margin-top: 2px;
+  }
+  .dk-schedule {
+    margin-top: 34px;
+  }
+  .dk-classes button {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+    gap: 0;
+    justify-content: flex-start;
+  }
+  .dk-classes img {
+    width: 100%;
+    height: clamp(130px, 12vw, 205px);
+  }
+  .dk-classes span {
+    display: grid;
+    gap: 4px;
+    padding: 16px 20px 18px;
+    overflow-wrap: anywhere;
+  }
+  .dk-classes .dk-new {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 16px;
+    gap: 7px;
+    color: var(--leaf);
+  }
+
+  /* Listings, shops and orders */
+  .dk-tools {
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .dk-search,
+  .dk-tools select {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 14px;
+  }
+  .dk-search {
+    width: min(400px, 60%);
+    color: var(--dim);
+  }
+  .dk-search input {
+    min-width: 0;
+    width: 100%;
+    color: var(--ink);
+    outline: none;
+  }
+  .dk-search:focus-within {
+    border-color: var(--leaf);
+  }
+  .dk-tools select {
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .dk-grid {
+    padding: 14px 24px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(86px, 0.75fr) 16px;
+    gap: 10px;
+    align-items: center;
+    justify-items: start;
+    overflow-wrap: anywhere;
+  }
+  .dk-grid-head {
+    background: var(--paper);
+    font-size: 12px;
+    color: var(--dim);
+    font-weight: 600;
+  }
+  .dk-row {
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .dk-row:hover {
+    background: #f9f8f3;
+  }
+  .dk-row > svg {
+    color: var(--dim);
+  }
+  .dk-status {
+    display: inline-block;
+    padding: 5px 10px;
+    background: var(--mist);
+    color: var(--dim);
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 600;
+    text-transform: capitalize;
+    border-radius: 40px;
+  }
+  .dk-approved,
+  .dk-completed,
+  .dk-paid {
+    background: #e5eddf;
+    color: #3e623b;
+  }
+  .dk-pending,
+  .dk-processing {
+    background: #f9eed6;
+    color: #805320;
+  }
+  .dk-suspended,
+  .dk-rejected,
+  .dk-failed,
+  .dk-review {
+    background: #fde7dc;
+    color: #8d361f;
+  }
+  .dk-empty {
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 65px 20px;
+    gap: 12px;
+  }
+  .dk-count {
+    color: var(--dim);
+    font-size: 13px;
+    margin: 14px 24px;
+  }
+  .dk-export {
+    padding: 0 22px 18px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Detail and edit dialogs */
+  .dk-dialog {
+    color: var(--ink);
+    width: min(500px, 100%);
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border: none;
+    margin: 0 0 0 auto;
+    padding: 0;
+    background: var(--surface);
+    overscroll-behavior: contain;
+    overflow-y: auto;
+  }
+  .dk-dialog[open] {
+    animation: dk-drawer 0.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .dk-dialog::backdrop {
+    background: #171a154f;
+    backdrop-filter: blur(4px);
+  }
+  .dk-dialog-inner {
+    padding: 28px 32px 40px;
+    min-height: 100%;
+    overflow-wrap: anywhere;
+  }
+  .dk-dialog-heading {
+    margin-bottom: 25px;
+  }
+  .dk-dialog-heading h2 {
+    font-size: 29px;
+  }
+  .dk-dialog-heading h2::first-letter {
+    text-transform: uppercase;
+  }
+  .dk-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .dk-hero {
+    width: 100%;
+    height: min(315px, 36vh);
+    border-radius: 12px;
+    object-fit: contain;
+    background: var(--paper);
+  }
+  .dk-desc {
+    color: var(--dim);
+    white-space: pre-wrap;
+  }
+  .dk-detail dl > div {
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-block: 12px;
+    font-size: 14px;
+  }
+  .dk-detail dt {
+    flex: none;
+    color: var(--dim);
+  }
+  .dk-detail dd {
+    max-width: 65%;
+    text-align: right;
+    font-weight: 550;
+  }
+  .dk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dk-actions .dk-btn {
+    flex: auto;
+  }
+  .dk-address {
+    display: grid;
+    gap: 6px;
+  }
+  .dk-bookings summary {
+    cursor: pointer;
+    font-weight: 620;
+  }
+  .dk-bookings .dk-address {
+    border-top: 1px solid var(--line);
+    margin-top: 15px;
+    padding-top: 15px;
+    font-size: 14px;
+  }
+  .dk-order-line {
+    display: grid;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-block: 15px;
+  }
+  .dk-order-line button {
+    min-height: 38px;
+    padding: 8px 15px;
+  }
+  .dk-notice {
+    position: sticky;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  /* Forms */
+  .dk-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 17px;
+  }
+  .dk-form label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 570;
+  }
+  .dk-form :is(input:not([type='file']), select, textarea) {
+    appearance: auto;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 15px;
+    font-weight: 420;
+    line-height: 1.5;
+    padding: 11px 13px;
+    border: 1px solid #d4d4ca;
+    border-radius: 10px;
+    background: white;
+  }
+  .dk-form textarea {
+    resize: vertical;
+  }
+  .dk-form :is(input, select, textarea):focus-visible {
+    outline: 1px solid var(--leaf);
+    outline-offset: 0;
+  }
+  .dk-form .dk-btn {
+    margin-top: 6px;
+    min-height: 48px;
+  }
+  .dk-form .dk-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .dk-pass {
+    position: relative;
+  }
+  .dk-form .dk-pass input:not([type='file']) {
+    padding-right: 43px;
+  }
+  .dk-pass .dk-icon {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .dk-form .dk-photo {
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: var(--paper);
+    border: 1px dashed #bcbeae;
+    border-radius: 12px;
+    min-height: 110px;
+    padding: 15px;
+    color: var(--leaf);
+  }
+  .dk-photo:focus-within {
+    outline: 2px solid var(--leaf);
+  }
+  .dk-photo input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  .dk-photo img {
+    width: 76px;
+    height: 84px;
+    border-radius: 8px;
+  }
+  .dk-photo small {
+    font-weight: 420;
+    margin-top: 5px;
+  }
+}
+
+body:has(.dash dialog[open]) {
+  overflow: hidden;
+}
+@keyframes dk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes dk-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes dk-drawer {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (max-width: 1060px) {
+  .dash {
+    .dk-shell {
+      grid-template-columns: 1fr;
+    }
+    .dk-side {
+      position: static;
+      height: auto;
+      gap: 15px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 18px 0 0;
+    }
+    .dk-side nav {
+      flex-direction: row;
+      overflow-x: auto;
+      padding: 0 clamp(18px, 5vw, 60px) 13px;
+    }
+    .dk-side nav button {
+      gap: 8px;
+      font-size: 14px;
+      padding: 10px 14px;
+    }
+    .dk-brand-row {
+      align-items: center;
+      padding-inline: clamp(18px, 5vw, 60px);
+    }
+    .dk-brand-row .dk-brand {
+      font-size: 36px;
+    }
+    .dk-brand-row .dk-mobile {
+      display: inline-flex;
+      margin-left: auto;
+    }
+    .dk-bottom {
+      display: none;
+    }
+    .dk-main {
+      padding-top: 20px;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .dash {
+    .dk-access {
+      display: block;
+    }
+    .dk-cover {
+      display: none;
+    }
+    .dk-entry {
+      padding: 25px;
+      gap: 25px;
+      min-height: 100dvh;
+    }
+    .dk-login {
+      padding: 30px 0 45px;
+    }
+    .dk-form :is(input:not([type='file']), select, textarea),
+    .dk-tools :is(input, select) {
+      font-size: 16px;
+    }
+    .dk-stats,
+    .dk-columns,
+    .dk-classes {
+      gap: 12px;
+    }
+    .dk-stats span {
+      font-size: 13px;
+    }
+    .dk-columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dk-classes span {
+      padding: 14px;
+    }
+    .dk-grid {
+      padding-inline: 16px;
+    }
+  }
+}
+@media (max-width: 680px) {
+  .dash {
+    .dk-mobile {
+      display: inline;
+    }
+    .dk-main {
+      padding: 16px 16px 46px;
+    }
+    .dk-side {
+      gap: 9px;
+      padding-top: 12px;
+    }
+    .dk-side nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding: 0 5px 7px;
+      gap: 1px;
+    }
+    .dk-side nav button {
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 0;
+      font-size: clamp(10px, 2.9vw, 12px);
+    }
+    .dk-today {
+      font-size: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .dk-today div {
+      gap: 3px;
+    }
+    .dk-demo-tag {
+      font-size: 11px;
+      padding-inline: 8px;
+      white-space: nowrap;
+    }
+    .dk-heading {
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .dk-heading h1 {
+      font-size: 32px;
+    }
+    .dk-heading .dk-btn {
+      min-height: 40px;
+      padding: 9px 13px;
+      font-size: 13px;
+    }
+    .dk-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: 12px;
+    }
+    .dk-stats button {
+      padding: 15px;
+      gap: 14px;
+    }
+    .dk-stats button:first-child {
+      grid-column: 1 / -1;
+    }
+    .dk-stats button:first-child strong {
+      font-size: 32px;
+    }
+    .dk-stats span {
+      gap: 6px;
+      font-size: 12px;
+    }
+    .dk-stats svg {
+      width: 16px;
+    }
+    .dk-classes {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .dk-classes button {
+      flex-direction: row;
+      align-items: center;
+    }
+    .dk-classes img {
+      width: 32%;
+      height: 114px;
+    }
+    .dk-tools {
+      flex-wrap: wrap;
+      padding: 15px;
+      gap: 9px;
+    }
+    .dk-tools > * {
+      width: 100%;
+    }
+    .dk-grid-head {
+      display: none;
+    }
+    .dk-row {
+      grid-template-columns: minmax(0, 1fr) auto 13px;
+      grid-template-areas: 'title badge arrow' 'amount qty qty';
+      gap: 10px;
+    }
+    .dk-row .dk-object {
+      grid-area: title;
+    }
+    .dk-row .dk-status {
+      grid-area: badge;
+    }
+    .dk-row .dk-amount {
+      grid-area: amount;
+    }
+    .dk-row .dk-quantity {
+      grid-area: qty;
+      font-size: 13px;
+      color: var(--dim);
+      text-align: right;
+      justify-self: end;
+    }
+    .dk-row > svg {
+      grid-area: arrow;
+    }
+    .dk-toast {
+      width: max-content;
+      max-width: calc(100vw - 34px);
+    }
+    .dk-dialog-inner {
+      padding: 22px 19px 30px;
+    }
+    .dk-form .dk-split {
+      gap: 10px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash *,
+  .dash *::before {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

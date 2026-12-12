@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#b9522c" stroke-width="3.1">
+<g id="p"><ellipse cx="20" cy="10.9" rx="4" ry="8.7"/><ellipse cx="20" cy="29.1" rx="4" ry="8.7"/></g>
+<use href="#p" transform="rotate(45 20 20)"/><use href="#p" transform="rotate(90 20 20)"/><use href="#p" transform="rotate(135 20 20)"/>
+</svg>
